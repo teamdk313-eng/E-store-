@@ -1,0 +1,363 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WinterWear — Product Management (Desktop)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'deep-navy': '#1A1A2E',
+        'warm-orange': '#E8471A',
+        'warm-orange-dark': '#C4360E',
+        'warm-orange-tint': '#FFEDE9',
+        'teal-cyan': '#00B4D8',
+        'teal-cyan-dark': '#00677D',
+        'teal-cyan-tint': '#DBF5FF',
+        'golden-yellow': '#FFB703',
+        'golden-yellow-tint': '#FFEED8',
+        'whatsapp-green': '#25D366',
+        'whatsapp-green-dark': '#006D2F',
+        'primary': '#1A1A2E',
+        'on-primary': '#FFFFFF',
+        'secondary': '#C4360E',
+        'on-secondary': '#FFFFFF',
+        'tertiary': '#00677D',
+        'on-tertiary': '#FFFFFF',
+        'surface': '#FFFFFF',
+        'on-surface': '#1A1A2E',
+        'surface-container-low': '#F8F8FA',
+        'surface-container': '#F3EFF7',
+        'surface-container-high': '#E4E1E9',
+        'on-surface-variant': '#47464C',
+        'outline': '#78767D',
+        'outline-variant': '#C8C5CD',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'success': '#006D2F',
+        'on-success': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Poppins"', 'sans-serif'],
+        'headline': ['"Poppins"', 'sans-serif'],
+        'title': ['"Poppins"', 'sans-serif'],
+        'body': ['"Poppins"', 'sans-serif'],
+        'label': ['"Poppins"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['34px', { lineHeight: '42px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface-container-low text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex bg-surface-container-low" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Persistent Admin Sidebar -->
+    <aside class="w-72 shrink-0 min-h-[1024px] bg-primary text-on-primary flex flex-col justify-between p-gutter-lg" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-xl">
+        <div class="flex flex-col gap-gutter-xs">
+          <a href="../admin-dashboard/AdminDashboardDesktop.html" class="font-headline text-headline-md text-on-primary tracking-tight" data-design-text-token="headline-md">
+            Winter<span class="text-golden-yellow">Wear</span>
+          </a>
+          <span class="font-label text-label-md text-teal-cyan" data-design-text-token="label-md">Admin Control Panel</span>
+        </div>
+
+        <nav aria-label="Admin navigation" class="flex flex-col gap-gutter-xs">
+          <a href="../admin-dashboard/AdminDashboardDesktop.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-DEFAULT text-on-primary/85 hover:bg-on-primary/10 font-label text-label-lg" data-design-text-token="label-lg">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">dashboard</span>
+            <span>Dashboard</span>
+          </a>
+          <a href="ProductManagementDesktop.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-DEFAULT bg-secondary text-on-secondary font-label text-label-lg" data-design-text-token="label-lg">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">inventory_2</span>
+            <span>Product Management</span>
+          </a>
+          <a href="../order-management/OrderManagementDesktop.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-DEFAULT text-on-primary/85 hover:bg-on-primary/10 font-label text-label-lg" data-design-text-token="label-lg">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">receipt_long</span>
+            <span>Order Management</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="flex flex-col gap-gutter-xs border-t border-on-primary/15 pt-gutter-md">
+        <a href="../home/HomeDesktop.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-DEFAULT text-on-primary/80 hover:bg-on-primary/10 font-label text-label-md" data-design-text-token="label-md">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">storefront</span>
+          <span>View Storefront</span>
+        </a>
+        <a href="../admin-login/AdminLoginDesktop.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-DEFAULT text-on-primary/80 hover:bg-on-primary/10 font-label text-label-md" data-design-text-token="label-md">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span>
+          <span>Logout</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="bg-surface border-b border-outline-variant/40 px-gutter-xl py-gutter-md flex items-center justify-between gap-gutter-lg">
+        <div class="flex items-center gap-gutter-sm">
+          <h1 class="font-headline text-headline-md text-primary" data-design-text-token="headline-md">Product Management</h1>
+          <span class="px-gutter-sm py-gutter-xs rounded-full bg-teal-cyan-tint text-tertiary font-label text-label-md" data-design-text-token="label-md">Demo Catalog</span>
+        </div>
+
+        <button type="button" onclick="setProdViewD(&#39;form&#39;)" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center gap-gutter-xs bg-secondary text-on-secondary font-label text-label-lg px-gutter-lg py-gutter-sm rounded-full shadow-sm hover:bg-warm-orange">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">add_circle</span>
+          <span data-design-text-token="label-lg">Add New Product</span>
+        </button>
+      </header>
+
+      <main class="flex-1 p-gutter-xl flex flex-col gap-gutter-lg">
+
+        <!-- Search, Filter & State Bar -->
+        <section class="bg-surface rounded-md p-gutter-md border border-outline-variant/40 flex items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm flex-1">
+            <div class="relative w-72">
+              <span class="material-symbols-outlined text-title-md text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true">search</span>
+              <input type="search" placeholder="Search products..." aria-label="Search products" class="w-full pl-10 pr-gutter-md py-gutter-xs rounded-full border border-outline-variant bg-surface-container-low font-body text-body-md">
+            </div>
+            <select aria-label="Filter by category" class="rounded-full border border-outline-variant bg-surface px-gutter-md py-gutter-xs font-label text-label-md">
+              <option>All Categories</option>
+              <option>Jackets</option>
+              <option>Sweaters</option>
+              <option>Trousers</option>
+            </select>
+            <select aria-label="Filter by stock" class="rounded-full border border-outline-variant bg-surface px-gutter-md py-gutter-xs font-label text-label-md">
+              <option>All Stock</option>
+              <option>In Stock</option>
+              <option>Low Stock</option>
+            </select>
+          </div>
+
+          <div class="flex items-center gap-gutter-xs">
+            <button type="button" onclick="setProdViewD(&#39;list&#39;)" id="ptab-d-list" class="px-gutter-md py-gutter-xs rounded-full bg-primary text-on-primary font-label text-label-md">Catalog</button>
+            <button type="button" onclick="setProdViewD(&#39;form&#39;)" id="ptab-d-form" class="px-gutter-md py-gutter-xs rounded-full bg-surface-container-low text-on-surface-variant font-label text-label-md">Add / Edit</button>
+            <button type="button" onclick="setProdViewD(&#39;delete&#39;)" id="ptab-d-delete" class="px-gutter-md py-gutter-xs rounded-full bg-surface-container-low text-on-surface-variant font-label text-label-md">Delete Confirm</button>
+            <button type="button" onclick="setProdViewD(&#39;empty&#39;)" id="ptab-d-empty" class="px-gutter-md py-gutter-xs rounded-full bg-surface-container-low text-on-surface-variant font-label text-label-md">Empty</button>
+          </div>
+        </section>
+
+        <!-- VIEW 1: Products Table -->
+        <section id="pview-d-list" class="bg-surface rounded-md p-gutter-lg border border-outline-variant/40 shadow-sm flex flex-col gap-gutter-md">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-outline-variant/50">
+                  <th class="py-gutter-sm pr-gutter-md font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Product</th>
+                  <th class="py-gutter-sm pr-gutter-md font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Category</th>
+                  <th class="py-gutter-sm pr-gutter-md font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Sizes &amp; Colors</th>
+                  <th class="py-gutter-sm pr-gutter-md font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Price</th>
+                  <th class="py-gutter-sm pr-gutter-md font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Sale Price</th>
+                  <th class="py-gutter-sm pr-gutter-md font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Stock</th>
+                  <th class="py-gutter-sm font-label text-label-md text-on-surface-variant text-right" data-design-text-token="label-md">Actions</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-outline-variant/30">
+                <tr>
+                  <td class="py-gutter-sm pr-gutter-md">
+                    <div class="flex items-center gap-gutter-sm">
+                      <img src="https://lh3.googleusercontent.com/aida/ALJJyrAlvPCRT9sSnLYx9DQMayR5NZe5I-qVOrNd74pwlSp_i6imkXSf8NOa4FSF8BVpTgHTLooCN6Wz_cQkAqgEKIUKT9FRHH6ag7n5_7J-m8Iel8Rhvn0LV597XtGe4ei2wBxyFqJ-4SGoo7XebMz7mcdmcSmOSqwd724POL81tjO85JV43N7FHZj2j2PU_3EjU3H0qTPCR7JkUjziyayQ6atdqiyz0kkCaKF-UjysDKY08GCICB-B_3QqzTVVew" alt="Alpine Navy Puffer Jacket" class="w-12 h-14 rounded-sm object-cover bg-surface-container-low shrink-0">
+                      <span class="font-title text-label-lg text-primary" data-design-text-token="label-lg">Alpine Navy Puffer Jacket</span>
+                    </div>
+                  </td>
+                  <td class="py-gutter-sm pr-gutter-md font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Jackets</td>
+                  <td class="py-gutter-sm pr-gutter-md font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">M, L, XL · Navy</td>
+                  <td class="py-gutter-sm pr-gutter-md font-body text-body-md text-on-surface-variant line-through tabular-nums" data-design-text-token="body-md">PKR 5,500</td>
+                  <td class="py-gutter-sm pr-gutter-md font-headline text-title-md text-secondary tabular-nums" data-design-text-token="title-md">PKR 4,200</td>
+                  <td class="py-gutter-sm pr-gutter-md font-label text-label-md text-whatsapp-green-dark tabular-nums" data-design-text-token="label-md">14</td>
+                  <td class="py-gutter-sm text-right">
+                    <div class="inline-flex items-center gap-gutter-xs">
+                      <button type="button" onclick="setProdViewD(&#39;form&#39;)" class="px-gutter-sm py-gutter-xs rounded-full bg-surface-container-low text-primary font-label text-label-md">Edit</button>
+                      <button type="button" onclick="setProdViewD(&#39;delete&#39;)" class="px-gutter-sm py-gutter-xs rounded-full bg-warm-orange-tint text-secondary font-label text-label-md">Delete</button>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="py-gutter-sm pr-gutter-md">
+                    <div class="flex items-center gap-gutter-sm">
+                      <img src="https://lh3.googleusercontent.com/aida/ALJJyrAoV6XP4Cmn3zC4GY266cbOT0pWRK28yAOeskxxwCGSHcbeS9YvUNiD-7M9idIjNiVhNV5fHjgnQgCuqSFS5UCuo25NU4QPno0ypfcCdKXOAIjSAxeRa8v0Ah2orKLYMzMFAbCGwCBBpdXfPHZRQ5n0Fk_Q5LyTL67BnYd-eMnSyYiyuIpT5oJHl23CBsURsbwKbKR6QD7xiUUlH9T9IL58RNyc6T8plzMjAjFkK0uyU7eoakJe_8ZOE63juw" alt="Charcoal Wool Overcoat" class="w-12 h-14 rounded-sm object-cover bg-surface-container-low shrink-0">
+                      <span class="font-title text-label-lg text-primary" data-design-text-token="label-lg">Charcoal Wool Overcoat</span>
+                    </div>
+                  </td>
+                  <td class="py-gutter-sm pr-gutter-md font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Jackets</td>
+                  <td class="py-gutter-sm pr-gutter-md font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">M, L, XL · Charcoal</td>
+                  <td class="py-gutter-sm pr-gutter-md font-body text-body-md text-on-surface-variant tabular-nums" data-design-text-token="body-md">PKR 6,500</td>
+                  <td class="py-gutter-sm pr-gutter-md font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">—</td>
+                  <td class="py-gutter-sm pr-gutter-md font-label text-label-md text-whatsapp-green-dark tabular-nums" data-design-text-token="label-md">8</td>
+                  <td class="py-gutter-sm text-right">
+                    <div class="inline-flex items-center gap-gutter-xs">
+                      <button type="button" onclick="setProdViewD(&#39;form&#39;)" class="px-gutter-sm py-gutter-xs rounded-full bg-surface-container-low text-primary font-label text-label-md">Edit</button>
+                      <button type="button" onclick="setProdViewD(&#39;delete&#39;)" class="px-gutter-sm py-gutter-xs rounded-full bg-warm-orange-tint text-secondary font-label text-label-md">Delete</button>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="py-gutter-sm pr-gutter-md">
+                    <div class="flex items-center gap-gutter-sm">
+                      <img src="https://lh3.googleusercontent.com/aida/ALJJyrDgASOLHgfZNPt8IljbRrmORxYudVfQ9J60HuMCj0rVQkF39okMgte-30jQXRUOaCoOSscKsOdh55ArqqsFKyUP2MzTQG8nEmVpPZzlF_WR5uHMnHtUFoVTl7ot89zA0R_3ZMCEkCt5G_XOZaxGa-grKeNT6yV1nxWuKXXqAT912iZ9qb3V94r5717OLX-b8mUZh7-NdLol0lXwnld9Z_JlngEyTSrHOLZcD8KYZx4L3Mws0u2btnOmUG6iKA" alt="Cable-Knit Crew Sweater" class="w-12 h-14 rounded-sm object-cover bg-surface-container-low shrink-0">
+                      <span class="font-title text-label-lg text-primary" data-design-text-token="label-lg">Cable-Knit Crew Sweater</span>
+                    </div>
+                  </td>
+                  <td class="py-gutter-sm pr-gutter-md font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Sweaters</td>
+                  <td class="py-gutter-sm pr-gutter-md font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">S, M, L · Rust</td>
+                  <td class="py-gutter-sm pr-gutter-md font-body text-body-md text-on-surface-variant tabular-nums" data-design-text-token="body-md">PKR 3,200</td>
+                  <td class="py-gutter-sm pr-gutter-md font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">—</td>
+                  <td class="py-gutter-sm pr-gutter-md font-label text-label-md text-whatsapp-green-dark tabular-nums" data-design-text-token="label-md">9</td>
+                  <td class="py-gutter-sm text-right">
+                    <div class="inline-flex items-center gap-gutter-xs">
+                      <button type="button" onclick="setProdViewD(&#39;form&#39;)" class="px-gutter-sm py-gutter-xs rounded-full bg-surface-container-low text-primary font-label text-label-md">Edit</button>
+                      <button type="button" onclick="setProdViewD(&#39;delete&#39;)" class="px-gutter-sm py-gutter-xs rounded-full bg-warm-orange-tint text-secondary font-label text-label-md">Delete</button>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="flex items-center justify-between pt-gutter-sm border-t border-outline-variant/30">
+            <span class="font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">Showing 3 demo items</span>
+            <nav aria-label="Pagination" class="flex items-center gap-gutter-xs">
+              <button type="button" aria-current="page" class="w-9 h-9 rounded-full bg-secondary text-on-secondary font-label text-label-md tabular-nums">1</button>
+              <button type="button" class="w-9 h-9 rounded-full bg-surface-container-low text-on-surface font-label text-label-md tabular-nums">2</button>
+              <button type="button" class="w-9 h-9 rounded-full bg-surface-container-low text-on-surface font-label text-label-md tabular-nums">3</button>
+            </nav>
+          </div>
+        </section>
+
+        <!-- VIEW 2: Add / Edit Product Form -->
+        <section id="pview-d-form" class="hidden bg-surface rounded-md p-gutter-xl border border-outline-variant/40 shadow-sm flex flex-col gap-gutter-lg">
+          <div class="flex items-center justify-between">
+            <h2 class="font-headline text-headline-sm text-primary" data-design-text-token="headline-sm">Add / Edit Product</h2>
+            <button type="button" onclick="setProdViewD(&#39;list&#39;)" class="font-label text-label-lg text-on-surface-variant hover:text-primary">Cancel</button>
+          </div>
+
+          <form onsubmit="event.preventDefault(); setProdViewD(&#39;list&#39;);" class="grid grid-cols-12 gap-gutter-md">
+            <div class="col-span-6 flex flex-col gap-gutter-xs">
+              <label for="pm-name-d" class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Product Name</label>
+              <input id="pm-name-d" type="text" value="Alpine Navy Puffer Jacket" class="w-full rounded-DEFAULT border border-outline-variant bg-surface px-gutter-md py-gutter-sm font-body text-body-md">
+            </div>
+            <div class="col-span-3 flex flex-col gap-gutter-xs">
+              <label for="pm-price-d" class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Regular Price (PKR)</label>
+              <input id="pm-price-d" type="number" value="5500" class="w-full rounded-DEFAULT border border-outline-variant bg-surface px-gutter-md py-gutter-sm font-body text-body-md tabular-nums">
+            </div>
+            <div class="col-span-3 flex flex-col gap-gutter-xs">
+              <label for="pm-sale-d" class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Sale Price (PKR)</label>
+              <input id="pm-sale-d" type="number" value="4200" class="w-full rounded-DEFAULT border border-outline-variant bg-surface px-gutter-md py-gutter-sm font-body text-body-md tabular-nums">
+            </div>
+
+            <div class="col-span-4 flex flex-col gap-gutter-xs">
+              <label for="pm-cat-d" class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Category</label>
+              <select id="pm-cat-d" class="w-full rounded-DEFAULT border border-outline-variant bg-surface px-gutter-md py-gutter-sm font-body text-body-md">
+                <option>Jackets</option>
+                <option>Sweaters</option>
+                <option>Trousers</option>
+              </select>
+            </div>
+            <div class="col-span-4 flex flex-col gap-gutter-xs">
+              <label for="pm-sizes-d" class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Sizes &amp; Colors</label>
+              <input id="pm-sizes-d" type="text" value="M, L, XL | Navy, Charcoal" class="w-full rounded-DEFAULT border border-outline-variant bg-surface px-gutter-md py-gutter-sm font-body text-body-md">
+            </div>
+            <div class="col-span-4 flex flex-col gap-gutter-xs">
+              <label for="pm-stock-d" class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Stock Quantity</label>
+              <input id="pm-stock-d" type="number" value="14" class="w-full rounded-DEFAULT border border-outline-variant bg-surface px-gutter-md py-gutter-sm font-body text-body-md tabular-nums">
+            </div>
+
+            <div class="col-span-12 flex justify-end gap-gutter-sm pt-gutter-sm">
+              <button type="button" onclick="setProdViewD(&#39;list&#39;)" class="px-gutter-lg py-gutter-sm rounded-full border border-outline-variant text-primary font-label text-label-lg">Cancel</button>
+              <button type="submit" class="px-gutter-xl py-gutter-sm rounded-full bg-secondary text-on-secondary font-label text-label-lg hover:bg-warm-orange" data-design-text-token="label-lg">Save Product</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- VIEW 3: Delete Confirmation -->
+        <section id="pview-d-delete" class="hidden bg-warm-orange-tint rounded-md p-gutter-xl border border-secondary/40 flex flex-col items-center gap-gutter-md text-center">
+          <span class="material-symbols-outlined text-display-lg text-secondary" aria-hidden="true">warning</span>
+          <h2 class="font-headline text-headline-sm text-primary" data-design-text-token="headline-sm">Confirm Product Deletion</h2>
+          <p class="font-body text-body-lg text-on-surface-variant max-w-prose" data-design-text-token="body-lg">
+            Are you sure you want to remove &#34;Alpine Navy Puffer Jacket&#34; from the demo catalog?
+          </p>
+          <div class="flex items-center gap-gutter-md">
+            <button type="button" onclick="setProdViewD(&#39;list&#39;)" class="px-gutter-lg py-gutter-sm rounded-full bg-surface text-primary border border-outline-variant font-label text-label-lg">Cancel</button>
+            <button type="button" onclick="setProdViewD(&#39;list&#39;)" class="px-gutter-lg py-gutter-sm rounded-full bg-secondary text-on-secondary font-label text-label-lg">Confirm Delete</button>
+          </div>
+        </section>
+
+        <!-- VIEW 4: Empty State -->
+        <section id="pview-d-empty" class="hidden bg-surface rounded-md p-gutter-xl border border-outline-variant/40 flex flex-col items-center gap-gutter-md text-center">
+          <span class="material-symbols-outlined text-display-lg text-on-surface-variant" aria-hidden="true">inventory_2</span>
+          <h2 class="font-headline text-headline-sm text-primary" data-design-text-token="headline-sm">No Products Found</h2>
+          <p class="font-body text-body-lg text-on-surface-variant max-w-prose" data-design-text-token="body-lg">
+            No winterwear catalog items matched your current search or filter criteria.
+          </p>
+          <button type="button" onclick="setProdViewD(&#39;list&#39;)" class="px-gutter-xl py-gutter-sm rounded-full bg-secondary text-on-secondary font-label text-label-lg">Reset Filters</button>
+        </section>
+
+      </main>
+    </div>
+
+  </div>
+
+  <script>
+    function setProdViewD(view) {
+      ['list', 'form', 'delete', 'empty'].forEach(function (k) {
+        document.getElementById('pview-d-' + k).classList.toggle('hidden', k !== view);
+        document.getElementById('ptab-d-' + k).className = k === view
+          ? 'px-gutter-md py-gutter-xs rounded-full bg-primary text-on-primary font-label text-label-md'
+          : 'px-gutter-md py-gutter-xs rounded-full bg-surface-container-low text-on-surface-variant font-label text-label-md';
+      });
+    }
+  </script>
+
+
+</body></html>

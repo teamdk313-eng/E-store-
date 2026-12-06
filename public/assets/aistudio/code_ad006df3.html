@@ -1,0 +1,286 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WinterWear — About Us (Desktop)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'deep-navy': '#1A1A2E',
+        'warm-orange': '#E8471A',
+        'warm-orange-dark': '#C4360E',
+        'warm-orange-tint': '#FFEDE9',
+        'teal-cyan': '#00B4D8',
+        'teal-cyan-dark': '#00677D',
+        'teal-cyan-tint': '#DBF5FF',
+        'golden-yellow': '#FFB703',
+        'golden-yellow-tint': '#FFEED8',
+        'whatsapp-green': '#25D366',
+        'whatsapp-green-dark': '#006D2F',
+        'primary': '#1A1A2E',
+        'on-primary': '#FFFFFF',
+        'secondary': '#C4360E',
+        'on-secondary': '#FFFFFF',
+        'tertiary': '#00677D',
+        'on-tertiary': '#FFFFFF',
+        'surface': '#FFFFFF',
+        'on-surface': '#1A1A2E',
+        'surface-container-low': '#F8F8FA',
+        'surface-container': '#F3EFF7',
+        'surface-container-high': '#E4E1E9',
+        'on-surface-variant': '#47464C',
+        'outline': '#78767D',
+        'outline-variant': '#C8C5CD',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'success': '#006D2F',
+        'on-success': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Poppins"', 'sans-serif'],
+        'headline': ['"Poppins"', 'sans-serif'],
+        'title': ['"Poppins"', 'sans-serif'],
+        'body': ['"Poppins"', 'sans-serif'],
+        'label': ['"Poppins"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['34px', { lineHeight: '42px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Header (matches Home Page Desktop shell) -->
+    <header class="sticky top-0 z-40 bg-surface border-b border-outline-variant/40">
+      <div class="max-w-7xl mx-auto px-gutter-xl py-gutter-md flex items-center justify-between gap-gutter-lg">
+        <a href="#home" class="font-headline text-headline-md text-primary tracking-tight" data-design-text-token="headline-md">
+          Winter<span class="text-warm-orange">Wear</span>
+        </a>
+
+        <nav aria-label="Primary" class="flex items-center gap-gutter-xl">
+          <a href="#home" class="font-label text-label-lg text-on-surface hover:text-secondary transition-colors duration-state-change" data-design-text-token="label-lg">Home</a>
+          <a href="#new-arrivals" class="font-label text-label-lg text-on-surface hover:text-secondary transition-colors duration-state-change" data-design-text-token="label-lg">New Arrivals</a>
+          <a href="#sale" class="font-label text-label-lg text-on-surface hover:text-secondary transition-colors duration-state-change" data-design-text-token="label-lg">Sale</a>
+          <a href="#categories" class="font-label text-label-lg text-on-surface hover:text-secondary transition-colors duration-state-change" data-design-text-token="label-lg">Categories</a>
+        </nav>
+
+        <div class="flex items-center gap-gutter-md">
+          <a href="#cart" aria-label="Shopping cart with 2 items" class="relative inline-flex items-center justify-center w-11 h-11 rounded-full bg-surface-container-low text-on-surface hover:bg-surface-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">shopping_bag</span>
+            <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" aria-hidden="true" class="absolute -top-1 -right-1 inline-flex items-center justify-center min-w-[20px] h-5 px-gutter-xs rounded-full bg-secondary text-on-secondary font-label text-label-md tabular-nums">
+              <span data-design-text-token="label-md">2</span>
+            </span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 flex flex-col gap-section pb-section">
+
+      <!-- Editorial Hero -->
+      <section class="max-w-7xl mx-auto w-full px-gutter-xl pt-gutter-xl">
+        <div class="grid grid-cols-12 gap-gutter-xl items-center">
+          <div class="col-span-6 flex flex-col gap-gutter-md">
+            <div class="inline-flex items-center">
+              <span class="inline-flex items-center px-gutter-md py-gutter-xs rounded-full bg-golden-yellow text-on-surface font-label text-label-lg" data-design-text-token="label-lg">Men&#39;s Winterwear</span>
+            </div>
+            <h1 class="font-headline text-display-lg text-primary text-balance" data-design-text-token="display-lg">
+              Built for Warmth &amp; Everyday Style
+            </h1>
+            <p class="font-body text-body-lg text-on-surface-variant max-w-prose text-pretty" data-design-text-token="body-lg">
+              WinterWear is a Pakistani men&#39;s winter clothing store focused on dependable outerwear, knitwear, and everyday cold-weather layers with clear PKR pricing.
+            </p>
+            <div class="pt-gutter-xs">
+              <a href="#shop" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-sm bg-secondary text-on-secondary font-label text-label-lg px-gutter-xl py-gutter-md rounded-full shadow-md hover:bg-warm-orange">
+                <span data-design-text-token="label-lg">Shop Collection</span>
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="col-span-6 h-[420px] rounded-xl overflow-hidden bg-surface-container-low relative">
+            <div class="absolute top-6 right-6 w-44 h-56 rounded-md bg-teal-cyan opacity-90" aria-hidden="true"></div>
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrAjYPhECGwbySFlVrhIi0P4UPo41EeqZ6P6F7A8n_OztBSZCvFzCe5SK6dwvuid28gz5igmqZ2tGgN56siQgxoGj-QExtCJONGfEGflTuihUWX6NVe-xPMgtJfousvry0N_8gnePrBmIY53jsyTe2DgHAJKQMPFCYmxGi0qDyG0QTxgzs2SmkWk1TZszAX97MUdNc_n4ZXGSeK_4JEFJR4UlJ4TL77NfalpetGHDsrLtUCbDFbltCzSeMQ" alt="Male model wearing deep navy winter jacket" class="relative z-10 w-full h-full object-cover object-top">
+          </div>
+        </div>
+      </section>
+
+      <!-- Our Focus & Quality -->
+      <section class="max-w-7xl mx-auto w-full px-gutter-xl grid grid-cols-2 gap-gutter-xl items-stretch">
+        <article class="h-full bg-surface-container-low rounded-md p-gutter-xl border border-outline-variant/40 flex flex-col gap-gutter-sm">
+          <span class="material-symbols-outlined text-display-lg text-secondary" aria-hidden="true">checkroom</span>
+          <h2 class="font-headline text-headline-sm text-primary" data-design-text-token="headline-sm">Our Focus</h2>
+          <p class="font-body text-body-lg text-on-surface-variant max-w-prose text-pretty" data-design-text-token="body-lg">
+            We focus strictly on men&#39;s winter essentials—from insulated puffer jackets and wool overcoats to breathable sweaters and winter trousers.
+          </p>
+        </article>
+
+        <article class="h-full bg-surface-container-low rounded-md p-gutter-xl border border-outline-variant/40 flex flex-col gap-gutter-sm">
+          <span class="material-symbols-outlined text-display-lg text-tertiary" aria-hidden="true">verified</span>
+          <h2 class="font-headline text-headline-sm text-primary" data-design-text-token="headline-sm">Quality &amp; Comfort</h2>
+          <p class="font-body text-body-lg text-on-surface-variant max-w-prose text-pretty" data-design-text-token="body-lg">
+            Every piece is chosen for practical warmth, clean tailoring, and comfortable layering across mild city evenings and colder northern weather.
+          </p>
+        </article>
+      </section>
+
+      <!-- Winterwear Collection -->
+      <section class="max-w-7xl mx-auto w-full px-gutter-xl flex flex-col gap-gutter-lg">
+        <h2 class="font-headline text-headline-md text-primary" data-design-text-token="headline-md">Winterwear Collection</h2>
+        <div class="grid grid-cols-3 gap-gutter-lg items-stretch">
+          <article class="h-full rounded-md overflow-hidden bg-surface-container-low border border-outline-variant/40 flex flex-col">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDPQQ68BYwogGbPDIGvF8Ty_GLAgdr9wuqneaZOGFdxSAyI8sAiY1xtK1iUAsgopqt_SKk5k9QVlWkLHFCdJUloOLGmAIhdJYHnCTtAGzUG0yuvend0VGCxjs92Ir2eit9KgFsxcOLXk4Ja_rFqf5liIeRVMXnSVcPK9fuaed-1Pkc368bVOJQxS0wa_hEfal4xaW1oqELVVYBV5DpdT409BebQ6WmP6jusSnQspD4_qipBDw" alt="Men&#39;s winter jackets and coats" class="w-full h-56 object-cover object-top">
+            <div class="p-gutter-md flex flex-col gap-gutter-xs">
+              <h3 class="font-headline text-title-lg text-primary" data-design-text-token="title-lg">Jackets &amp; Coats</h3>
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Puffers, wool overcoats, and bomber silhouettes.</p>
+            </div>
+          </article>
+          <article class="h-full rounded-md overflow-hidden bg-surface-container-low border border-outline-variant/40 flex flex-col">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCiIqifXZOEU4kstKd2u0Jhd0sm-J6abBDkBmXooFIo-DssEiS7iicphuGSlx24jYADgLjyJcSbYIC6Ax7fGbPgorGJx2gfxs1dahhMC374M9LY4r6Zjt6_IcgWIcp_yTgt4hbYAKu5CJqrRed_WTGkWGkZsBd1sSuYzR-eJDRiUS2Nrh2D7o4U_q-gVb4r_Ylgz8Ubw-dt6ynghoqzuA3WJzB9EfofRpSQAnBVuqeuG0BDzPf1" alt="Men&#39;s cable-knit sweaters" class="w-full h-56 object-cover object-top">
+            <div class="p-gutter-md flex flex-col gap-gutter-xs">
+              <h3 class="font-headline text-title-lg text-primary" data-design-text-token="title-lg">Sweaters &amp; Fleece</h3>
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Cable-knit crewnecks and half-zip fleece layers.</p>
+            </div>
+          </article>
+          <article class="h-full rounded-md overflow-hidden bg-surface-container-low border border-outline-variant/40 flex flex-col">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrD9bbAREf6Fkq9UXArTvM27467ZgQZJC53wY9fwTtex90w8v1_kQeHdE2bRBaYu1sCtDF2HbPODY5FEN7aLXq5jDa6ZtMl01PengvAGytjaRIJM9Sh3KZMg6ZEACzfH925WlIV5-skAiUZGYIIwZH7g4kIzxRDWTJgLZIMNrKBclDQLGvNcY6NvC7M3BIlSRg_HhFUeCKe8VIkwJMezyqkfQNQR5cp1eW4deIFpu9ZyAFBkA4aa" alt="Men&#39;s winter trousers" class="w-full h-56 object-cover object-top">
+            <div class="p-gutter-md flex flex-col gap-gutter-xs">
+              <h3 class="font-headline text-title-lg text-primary" data-design-text-token="title-lg">Trousers &amp; Essentials</h3>
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Brushed fleece joggers, wool trousers, and cold-weather gear.</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- How to Order -->
+      <section class="max-w-7xl mx-auto w-full px-gutter-xl">
+        <div class="bg-primary text-on-primary rounded-xl p-gutter-xl grid grid-cols-12 gap-gutter-xl items-center">
+          <div class="col-span-8 flex flex-col gap-gutter-md">
+            <h2 class="font-headline text-headline-md text-golden-yellow" data-design-text-token="headline-md">How to Order</h2>
+            <div class="grid grid-cols-2 gap-gutter-lg">
+              <div class="flex items-start gap-gutter-sm">
+                <span class="material-symbols-outlined text-headline-sm text-teal-cyan shrink-0" aria-hidden="true">shopping_bag</span>
+                <div class="flex flex-col gap-gutter-xs">
+                  <h3 class="font-title text-title-md text-on-primary" data-design-text-token="title-md">Website COD Checkout</h3>
+                  <p class="font-body text-body-md text-on-primary/85" data-design-text-token="body-md">Place your order online and pay via Cash on Delivery nationwide.</p>
+                </div>
+              </div>
+              <div class="flex items-start gap-gutter-sm">
+                <span class="material-symbols-outlined text-headline-sm text-whatsapp-green shrink-0" aria-hidden="true">chat</span>
+                <div class="flex flex-col gap-gutter-xs">
+                  <h3 class="font-title text-title-md text-on-primary" data-design-text-token="title-md">WhatsApp Ordering</h3>
+                  <p class="font-body text-body-md text-on-primary/85" data-design-text-token="body-md">Send your cart directly to our team to confirm sizing and dispatch.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-span-4 flex justify-end">
+            <a href="#shop" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-sm bg-secondary text-on-secondary font-label text-label-lg px-gutter-xl py-gutter-md rounded-full shadow-md hover:bg-warm-orange">
+              <span data-design-text-token="label-lg">Shop Collection</span>
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Footer (matches Home Page Desktop shell) -->
+    <footer class="bg-primary text-on-primary">
+      <div class="max-w-7xl mx-auto px-gutter-xl py-section grid grid-cols-12 gap-gutter-xl items-start">
+        <div class="col-span-4 flex flex-col gap-gutter-sm">
+          <span class="font-headline text-headline-md text-on-primary" data-design-text-token="headline-md">
+            Winter<span class="text-golden-yellow">Wear</span>
+          </span>
+          <p class="font-body text-body-md text-on-primary/80 max-w-prose" data-design-text-token="body-md">
+            Premium men&#39;s winter essentials crafted for warmth and bold everyday style across Pakistan.
+          </p>
+        </div>
+        <div class="col-span-3 flex flex-col gap-gutter-xs">
+          <h3 class="font-label text-label-lg text-golden-yellow mb-gutter-xs" data-design-text-token="label-lg">Store Links</h3>
+          <a href="#home" class="font-body text-body-md text-on-primary/90 hover:text-on-primary" data-design-text-token="body-md">Home</a>
+          <a href="#about" class="font-body text-body-md text-on-primary/90 hover:text-on-primary" data-design-text-token="body-md">About</a>
+          <a href="#contact" class="font-body text-body-md text-on-primary/90 hover:text-on-primary" data-design-text-token="body-md">Contact</a>
+          <a href="#track" class="font-body text-body-md text-on-primary/90 hover:text-on-primary" data-design-text-token="body-md">Track Order</a>
+        </div>
+        <div class="col-span-3 flex flex-col gap-gutter-xs">
+          <h3 class="font-label text-label-lg text-golden-yellow mb-gutter-xs" data-design-text-token="label-lg">Contact</h3>
+          <p class="font-body text-body-md text-on-primary/90 tabular-nums" data-design-text-token="body-md">WhatsApp: [STORE_PHONE]</p>
+          <p class="font-body text-body-md text-on-primary/90" data-design-text-token="body-md">[STORE_ADDRESS]</p>
+        </div>
+        <div class="col-span-2 flex flex-col gap-gutter-sm">
+          <h3 class="font-label text-label-lg text-golden-yellow" data-design-text-token="label-lg">Follow Us</h3>
+          <div class="flex items-center gap-gutter-sm">
+            <a href="#facebook" aria-label="Facebook" class="text-on-primary/80 hover:text-on-primary"><svg class="w-5 h-5 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.84 3.44 8.87 8 9.8V15H8v-3h2V9.5C10 7.57 11.57 6 13.5 6H16v3h-2c-.55 0-1 .45-1 1v2h3v3h-3v6.95c5.05-.5 9-4.76 9-9.95z"></path></svg></a>
+            <a href="#instagram" aria-label="Instagram" class="text-on-primary/80 hover:text-on-primary"><svg class="w-5 h-5 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2m-.2 2A3.6 3.6 0 0 0 4 7.6v8.8C4 18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6C20 5.61 18.39 4 16.4 4H7.6m9.65 1.5a1.25 1.25 0 0 1 1.25 1.25A1.25 1.25 0 0 1 17.25 8 1.25 1.25 0 0 1 16 6.75a1.25 1.25 0 0 1 1.25-1.25M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3z"></path></svg></a>
+            <a href="#whatsapp" aria-label="WhatsApp" class="text-whatsapp-green hover:opacity-90"><svg class="w-5 h-5 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.79 14.01c-.24.68-1.41 1.3-1.95 1.38-.5.07-1.14.1-1.84-.12-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.91-4.28-5.06-4.48-.15-.2-1.21-1.61-1.21-3.07 0-1.46.77-2.18 1.04-2.48.27-.3.59-.37.79-.37h.57c.18 0 .43-.07.67.51.25.6.84 2.06.92 2.21.07.15.12.33.02.53-.1.2-.15.33-.3.5-.15.17-.31.38-.45.51-.15.15-.3.31-.13.61.17.3.77 1.27 1.65 2.05 1.13 1.01 2.09 1.32 2.39 1.47.3.15.47.12.64-.07.17-.2.74-.86.94-1.16.2-.3.4-.25.67-.15.27.1 1.73.82 2.03.97.3.15.5.22.57.34.07.12.07.7-.17 1.38z"></path></svg></a>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Floating WhatsApp Button -->
+    <a href="#whatsapp-order" aria-label="Order via WhatsApp" class="fixed bottom-6 right-6 z-50 inline-flex items-center justify-center w-14 h-14 rounded-full bg-whatsapp-green-dark text-on-primary shadow-xl hover:scale-105 transition-transform duration-state-change">
+      <svg class="w-7 h-7 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.79 14.01c-.24.68-1.41 1.3-1.95 1.38-.5.07-1.14.1-1.84-.12-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.91-4.28-5.06-4.48-.15-.2-1.21-1.61-1.21-3.07 0-1.46.77-2.18 1.04-2.48.27-.3.59-.37.79-.37h.57c.18 0 .43-.07.67.51.25.6.84 2.06.92 2.21.07.15.12.33.02.53-.1.2-.15.33-.3.5-.15.17-.31.38-.45.51-.15.15-.3.31-.13.61.17.3.77 1.27 1.65 2.05 1.13 1.01 2.09 1.32 2.39 1.47.3.15.47.12.64-.07.17-.2.74-.86.94-1.16.2-.3.4-.25.67-.15.27.1 1.73.82 2.03.97.3.15.5.22.57.34.07.12.07.7-.17 1.38z"></path></svg>
+    </a>
+
+  </div>
+
+
+</body></html>

@@ -1,0 +1,6 @@
+{
+  "name": "WinterWear PK",
+  "description": "Men's winter clothing store in Pakistan featuring jackets, coats, sweaters, accessories, COD checkout, WhatsApp ordering, and admin store management.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
