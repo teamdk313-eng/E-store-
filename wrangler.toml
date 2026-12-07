@@ -1,4 +1,4 @@
-name = "winterwear-pk"
+name = "e-store"
 main = "worker/index.ts"
 compatibility_date = "2026-01-01"
 

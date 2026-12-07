@@ -25,12 +25,13 @@ on conflict (user_id) do update set role = 'super_admin';
 
 ## 2. Cloudflare Workers Build Settings
 
-In **Cloudflare Dashboard -> Workers & Pages -> WinterWear PK -> Settings -> Build**:
+In **Cloudflare Dashboard -> Workers & Pages -> e-store -> Settings -> Build**:
 - **Build command**: `bun run build` (or `npm run build`)
 - **Deploy command**: `npx wrangler deploy`
 - **Build configuration (`wrangler.toml`)**:
+  - `name = "e-store"`
   - `main = "worker/index.ts"` (trusted server-side Worker)
-  - `[assets]`: `directory = "./dist"`, `not_found_handling = "single-page-application"`, `binding = "ASSETS"`, `run_worker_first = ["/api/*"]`
+  - `[assets]`: `directory = "./dist"`, `not_found_handling = "single-page-application"`, `binding = "ASSETS"`, `run_worker_first = ["/api/*"]` (handles SPA deep-link routing natively without `_redirects`)
 
 ---
 
