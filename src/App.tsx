@@ -7,6 +7,7 @@ import { AdminDashboardPage } from '@/src/pages/AdminDashboardPage';
 import { AdminLoginPage } from '@/src/pages/AdminLoginPage';
 import { AdminOrdersPage } from '@/src/pages/AdminOrdersPage';
 import { AdminProductsPage } from '@/src/pages/AdminProductsPage';
+import { AdminProfilePage } from '@/src/pages/AdminProfilePage';
 import { CartPage } from '@/src/pages/CartPage';
 import { CategoryPage } from '@/src/pages/CategoryPage';
 import { CheckoutPage } from '@/src/pages/CheckoutPage';
@@ -49,6 +50,14 @@ function AppRoutes() {
     return (
       <>
         {adminToken ? <AdminOrdersPage /> : <AdminLoginPage />}
+        <WinterAdvisorModal />
+      </>
+    );
+  }
+  if (pathname === '/admin/profile') {
+    return (
+      <>
+        {adminToken ? <AdminProfilePage /> : <AdminLoginPage />}
         <WinterAdvisorModal />
       </>
     );

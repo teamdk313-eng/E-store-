@@ -49,7 +49,7 @@ export function AdminLoginPage() {
     try {
       if (supabaseEnabled) {
         const session = await signInAdminWithSupabase(email, password);
-        setAdminSession(session.accessToken, session.email, session.role, 'supabase');
+        setAdminSession(session.accessToken, session.email, session.role, 'supabase', session.profile);
         navigate('/admin');
         return;
       }
@@ -84,9 +84,9 @@ export function AdminLoginPage() {
   };
 
   return (
-    <main className="min-h-screen flex flex-col items-center justify-center bg-surface-container-low px-gutter-md lg:px-gutter-xl py-section">
-      {/* Centered Login Card (matches Stitch AdminLoginDesktop & Mobile) */}
-      <section className="w-full max-w-md bg-surface rounded-md shadow-xl border border-outline-variant/40 overflow-hidden">
+    <main className="min-h-screen flex flex-col items-center justify-center bg-surface-container-low px-4 lg:px-8 py-12">
+      {/* Centered Login Card */}
+      <section className="admin-page-enter w-full max-w-md bg-surface rounded-md shadow-xl border border-outline-variant/45 overflow-hidden">
         <div className="h-2 w-full bg-primary" aria-hidden="true" />
 
         <div className="p-gutter-lg lg:p-gutter-xl flex flex-col gap-gutter-lg">

@@ -51,4 +51,15 @@ test('Worker blocks unauthenticated /api/admin/orders and verifies HMAC admin to
   const sessionJson = (await sessionRes.json()) as { authenticated: boolean; email: string };
   assert.equal(sessionJson.authenticated, true);
   assert.equal(sessionJson.email, 'admin@winterwear.pk');
+
+  const unauthProfileRes = await worker.fetch(new Request('https://example.com/api/admin/profile'), mockEnv);
+  assert.equal(unauthProfileRes.status, 401);
+
+  const authProfileRes = await worker.fetch(
+    new Request('https://example.com/api/admin/profile', {
+      headers: { Authorization: `Bearer ${loginJson.token}` },
+    }),
+    mockEnv,
+  );
+  assert.equal(authProfileRes.status, 200);
 });

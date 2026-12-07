@@ -1,5 +1,6 @@
-import { createClient, type SupabaseClient } from '@supabase/supabase-js';
-import type { ContactSubmission, OrderItemRecord, OrderRecord, Product, StoreSettings } from '@/src/types/store';
+import { createClient, type SupabaseClient, type User } from '@supabase/supabase-js';
+import type { AdminProfile, ContactSubmission, OrderItemRecord, OrderRecord, Product, StoreSettings } from '@/src/types/store';
+import { sanitizeAvatarUrl, validateAdminEmailChange, validateAdminProfileInput } from '@/src/utils/adminProfile';
 
 // Frontend ONLY uses the public Supabase URL and publishable/anon key.
 // NEVER place SUPABASE_SERVICE_ROLE_KEY or ADMIN_PASSCODE in client code.
@@ -64,10 +65,40 @@ interface SupabaseOrderRow {
 }
 
 export interface AdminAuthSession {
+  userId: string;
   accessToken: string;
   email: string;
   role: string;
   provider: 'supabase' | 'server';
+  profile: AdminProfile;
+}
+
+export function mapSupabaseUserToAdminProfile(user: User, role: string): AdminProfile {
+  const meta = (user.user_metadata || {}) as Record<string, unknown>;
+  const email = user.email || '';
+  const fallbackName = email.split('@')[0]?.replace(/[._-]+/g, ' ').trim() || 'Store Admin';
+  const fullName = typeof meta.full_name === 'string' && meta.full_name.trim()
+    ? meta.full_name.trim()
+    : fallbackName;
+  const displayName = typeof meta.display_name === 'string' && meta.display_name.trim()
+    ? meta.display_name.trim()
+    : fullName;
+  const phone = typeof meta.phone === 'string' ? meta.phone.trim() : '';
+  const avatarUrl = sanitizeAvatarUrl(typeof meta.avatar_url === 'string' ? meta.avatar_url : '');
+  const pendingEmail = typeof (user as User & { new_email?: string }).new_email === 'string'
+    ? (user as User & { new_email?: string }).new_email || null
+    : null;
+
+  return {
+    fullName,
+    displayName,
+    phone,
+    email,
+    pendingEmail,
+    avatarUrl,
+    role,
+    updatedAt: user.updated_at || undefined,
+  };
 }
 
 export async function verifySupabaseAdminRole(
@@ -124,10 +155,12 @@ export async function signInAdminWithSupabase(
   }
 
   return {
+    userId: data.user.id,
     accessToken: data.session.access_token,
     email: data.user.email || email.trim(),
     role: roleCheck.role,
     provider: 'supabase',
+    profile: mapSupabaseUserToAdminProfile(data.user, roleCheck.role),
   };
 }
 
@@ -136,9 +169,13 @@ export async function getActiveSupabaseAdminSession(): Promise<AdminAuthSession 
   const { data, error } = await supabase.auth.getSession();
   if (error || !data.session?.user) return null;
 
+  // Fetch freshest user record so updated user_metadata / email persists immediately after reload
+  const { data: userRes } = await supabase.auth.getUser();
+  const activeUser = userRes.user || data.session.user;
+
   const roleCheck = await verifySupabaseAdminRole(
-    data.session.user.id,
-    data.session.user.app_metadata as Record<string, unknown> | undefined,
+    activeUser.id,
+    activeUser.app_metadata as Record<string, unknown> | undefined,
   );
 
   if (!roleCheck.isAdmin || !roleCheck.role) {
@@ -147,11 +184,141 @@ export async function getActiveSupabaseAdminSession(): Promise<AdminAuthSession 
   }
 
   return {
+    userId: activeUser.id,
     accessToken: data.session.access_token,
-    email: data.session.user.email || '',
+    email: activeUser.email || '',
     role: roleCheck.role,
     provider: 'supabase',
+    profile: mapSupabaseUserToAdminProfile(activeUser, roleCheck.role),
   };
+}
+
+export async function updateSupabaseAdminProfile(input: {
+  fullName: string;
+  displayName: string;
+  phone: string;
+  avatarUrl: string;
+}): Promise<AdminProfile> {
+  if (!supabase) {
+    throw new Error('Supabase client is not configured.');
+  }
+
+  const check = validateAdminProfileInput(input);
+  if (!check.valid) {
+    throw new Error(check.error || 'Invalid profile fields.');
+  }
+
+  const { data: userLookup, error: lookupError } = await supabase.auth.getUser();
+  if (lookupError || !userLookup.user) {
+    throw new Error('Your administrator session expired. Please sign in again.');
+  }
+
+  const roleCheck = await verifySupabaseAdminRole(
+    userLookup.user.id,
+    userLookup.user.app_metadata as Record<string, unknown> | undefined,
+  );
+  if (!roleCheck.isAdmin || !roleCheck.role) {
+    throw new Error('Access denied: only authorized administrators can edit their own profile.');
+  }
+
+  const { data, error } = await supabase.auth.updateUser({
+    data: {
+      full_name: check.normalized.fullName,
+      display_name: check.normalized.displayName,
+      phone: check.normalized.phone,
+      avatar_url: check.normalized.avatarUrl,
+    },
+  });
+
+  if (error || !data.user) {
+    throw new Error(error?.message || 'Unable to update administrator profile.');
+  }
+
+  return mapSupabaseUserToAdminProfile(data.user, roleCheck.role);
+}
+
+export async function updateSupabaseAdminEmail(newEmail: string): Promise<{
+  profile: AdminProfile;
+  pendingEmail: string | null;
+  emailChangedImmediately: boolean;
+}> {
+  if (!supabase) {
+    throw new Error('Supabase client is not configured.');
+  }
+
+  const { data: userLookup, error: lookupError } = await supabase.auth.getUser();
+  if (lookupError || !userLookup.user) {
+    throw new Error('Your administrator session expired. Please sign in again.');
+  }
+
+  const roleCheck = await verifySupabaseAdminRole(
+    userLookup.user.id,
+    userLookup.user.app_metadata as Record<string, unknown> | undefined,
+  );
+  if (!roleCheck.isAdmin || !roleCheck.role) {
+    throw new Error('Access denied: only authorized administrators can change their email.');
+  }
+
+  const emailCheck = validateAdminEmailChange(userLookup.user.email || '', newEmail);
+  if (!emailCheck.valid) {
+    throw new Error(emailCheck.error || 'Please provide a valid new email address.');
+  }
+
+  const { data, error } = await supabase.auth.updateUser({
+    email: emailCheck.normalizedEmail,
+  });
+
+  if (error || !data.user) {
+    throw new Error(error?.message || 'Unable to initiate email update.');
+  }
+
+  const profile = mapSupabaseUserToAdminProfile(data.user, roleCheck.role);
+  const emailChangedImmediately = (data.user.email || '').toLowerCase() === emailCheck.normalizedEmail;
+  return {
+    profile,
+    pendingEmail: profile.pendingEmail || (emailChangedImmediately ? null : emailCheck.normalizedEmail),
+    emailChangedImmediately,
+  };
+}
+
+export async function updateSupabaseAdminPassword(
+  currentPassword: string,
+  newPassword: string,
+): Promise<void> {
+  if (!supabase) {
+    throw new Error('Supabase client is not configured.');
+  }
+
+  const { data: userLookup, error: lookupError } = await supabase.auth.getUser();
+  if (lookupError || !userLookup.user || !userLookup.user.email) {
+    throw new Error('Your administrator session expired. Please sign in again.');
+  }
+
+  const roleCheck = await verifySupabaseAdminRole(
+    userLookup.user.id,
+    userLookup.user.app_metadata as Record<string, unknown> | undefined,
+  );
+  if (!roleCheck.isAdmin) {
+    throw new Error('Access denied: only authorized administrators can update their password.');
+  }
+
+  // Re-authenticate with current password before changing password in Supabase Auth
+  const { error: reauthError } = await supabase.auth.signInWithPassword({
+    email: userLookup.user.email,
+    password: currentPassword,
+  });
+
+  if (reauthError) {
+    throw new Error('Current password is incorrect.');
+  }
+
+  const { error: updateError } = await supabase.auth.updateUser({
+    password: newPassword,
+  });
+
+  if (updateError) {
+    throw new Error(updateError.message || 'Unable to update password.');
+  }
 }
 
 export async function signOutAdminFromSupabase(): Promise<void> {

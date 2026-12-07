@@ -51,6 +51,7 @@
   --font-title: "Poppins", sans-serif;
   --font-body: "Poppins", sans-serif;
   --font-label: "Poppins", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
   --text-display-lg: 48px;
   --text-display-lg--line-height: 56px;
@@ -120,6 +121,10 @@
   --default-transition-duration: 150ms;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 .material-symbols-outlined {
   display: inline-block;
   width: 1em;
@@ -131,3 +136,89 @@
   direction: ltr;
   vertical-align: middle;
 }
+
+@keyframes adminFadeSlideIn {
+  from {
+    opacity: 0.75;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes adminScaleIn {
+  from {
+    opacity: 0.85;
+    transform: scale(0.98) translateY(-2px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes adminShimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.admin-page-enter {
+  animation: adminFadeSlideIn 160ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.admin-card-enter {
+  animation: adminFadeSlideIn 160ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.admin-dropdown-enter {
+  animation: adminScaleIn 160ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.admin-card-hover {
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 180ms ease;
+}
+
+.admin-card-hover:hover {
+  transform: translateY(-2px);
+}
+
+.admin-skeleton {
+  background: linear-gradient(
+    90deg,
+    rgba(228, 225, 233, 0.55) 25%,
+    rgba(248, 248, 250, 0.9) 50%,
+    rgba(228, 225, 233, 0.55) 75%
+  );
+  background-size: 200% 100%;
+  animation: adminShimmer 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .admin-page-enter,
+  .admin-card-enter,
+  .admin-dropdown-enter,
+  .admin-skeleton {
+    animation: none !important;
+  }
+
+  .admin-card-hover {
+    transition: none !important;
+  }
+
+  .admin-card-hover:hover {
+    transform: none !important;
+  }
+}
+

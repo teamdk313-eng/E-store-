@@ -22,13 +22,60 @@ const ALLOWED_ORDER_STATUSES = new Set([
   'Cancelled',
 ]);
 
+interface AdminProfileRecord {
+  fullName: string;
+  displayName: string;
+  phone: string;
+  avatarUrl: string;
+  updatedAt?: string;
+}
+
 interface AdminRecord {
   email: string;
   salt: string;
   hash: string;
+  profile?: AdminProfileRecord;
 }
 
 const revokedTokens = new Set<string>();
+const ephemeralEnvProfiles = new Map<string, AdminProfileRecord>();
+
+function sanitizeServerAvatarUrl(raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed || trimmed.length > 220_000) return '';
+  if (/^data:image\/(png|jpeg|jpg|webp);base64,[A-Za-z0-9+/=]+$/i.test(trimmed)) {
+    return trimmed;
+  }
+  if (trimmed.startsWith('/')) return trimmed;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === 'https:') return parsed.toString();
+    if (
+      parsed.protocol === 'http:' &&
+      (parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1')
+    ) {
+      return parsed.toString();
+    }
+  } catch {
+    return '';
+  }
+  return '';
+}
+
+function buildServerProfileResponse(email: string, role: string, storedProfile?: AdminProfileRecord) {
+  const fallbackName = email.split('@')[0]?.replace(/[._-]+/g, ' ').trim() || 'Store Admin';
+  const profile = storedProfile || ephemeralEnvProfiles.get(email);
+  return {
+    fullName: profile?.fullName || fallbackName,
+    displayName: profile?.displayName || profile?.fullName || fallbackName,
+    phone: profile?.phone || '',
+    email,
+    pendingEmail: null,
+    avatarUrl: profile?.avatarUrl || '',
+    role,
+    updatedAt: profile?.updatedAt,
+  };
+}
 
 function getServerSupabaseAdmin() {
   const supabaseUrl = (process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || '').trim();
@@ -57,7 +104,12 @@ function readAdminRecord(): AdminRecord | null {
     const raw = fs.readFileSync(ADMIN_STATE_FILE, 'utf8');
     const parsed = JSON.parse(raw) as Partial<AdminRecord>;
     if (parsed.email && parsed.salt && parsed.hash) {
-      return { email: parsed.email, salt: parsed.salt, hash: parsed.hash };
+      return {
+        email: parsed.email,
+        salt: parsed.salt,
+        hash: parsed.hash,
+        profile: parsed.profile,
+      };
     }
     return null;
   } catch {
@@ -263,7 +315,125 @@ async function createAppServer() {
       res.status(401).json({ authenticated: false });
       return;
     }
-    res.json({ authenticated: true, email: session.email, role: session.role });
+    const stored = readAdminRecord();
+    const storedProfile = stored && stored.email === session.email ? stored.profile : undefined;
+    res.json({
+      authenticated: true,
+      email: session.email,
+      role: session.role,
+      profile: buildServerProfileResponse(session.email, session.role, storedProfile),
+    });
+  });
+
+  app.get('/api/admin/profile', async (req, res) => {
+    const session = await verifyAdminRequest(req);
+    if (!session) {
+      res.status(401).json({ error: 'Administrator authentication required.' });
+      return;
+    }
+    const stored = readAdminRecord();
+    const storedProfile = stored && stored.email === session.email ? stored.profile : undefined;
+    res.json({ profile: buildServerProfileResponse(session.email, session.role, storedProfile) });
+  });
+
+  app.patch('/api/admin/profile', async (req, res) => {
+    const session = await verifyAdminRequest(req);
+    if (!session) {
+      res.status(401).json({ error: 'Administrator authentication required.' });
+      return;
+    }
+
+    const fullName = typeof req.body?.fullName === 'string' ? req.body.fullName.trim() : '';
+    const displayName = typeof req.body?.displayName === 'string' ? req.body.displayName.trim() : '';
+    const phone = typeof req.body?.phone === 'string' ? req.body.phone.trim() : '';
+    const rawAvatar = typeof req.body?.avatarUrl === 'string' ? req.body.avatarUrl.trim() : '';
+    const requestedEmail = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : '';
+
+    if (fullName.length < 2 || fullName.length > 80) {
+      res.status(400).json({ error: 'Full Name must be between 2 and 80 characters.' });
+      return;
+    }
+    if (displayName.length < 2 || displayName.length > 40) {
+      res.status(400).json({ error: 'Display Name must be between 2 and 40 characters.' });
+      return;
+    }
+
+    const avatarUrl = sanitizeServerAvatarUrl(rawAvatar);
+    if (rawAvatar && !avatarUrl) {
+      res.status(400).json({ error: 'Invalid avatar URL or image data format.' });
+      return;
+    }
+
+    const nextProfile: AdminProfileRecord = {
+      fullName,
+      displayName,
+      phone,
+      avatarUrl,
+      updatedAt: new Date().toISOString(),
+    };
+
+    let activeEmail = session.email;
+    let refreshedToken: string | undefined;
+    const stored = readAdminRecord();
+    if (stored && stored.email === session.email) {
+      if (requestedEmail && requestedEmail !== stored.email) {
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(requestedEmail)) {
+          res.status(400).json({ error: 'Enter a valid email address.' });
+          return;
+        }
+        stored.email = requestedEmail;
+        activeEmail = requestedEmail;
+        refreshedToken = issueSignedToken(activeEmail, session.role);
+      }
+      stored.profile = nextProfile;
+      fs.writeFileSync(ADMIN_STATE_FILE, JSON.stringify(stored, null, 2), 'utf8');
+    } else {
+      ephemeralEnvProfiles.set(session.email, nextProfile);
+    }
+
+    res.json({
+      profile: buildServerProfileResponse(activeEmail, session.role, nextProfile),
+      token: refreshedToken,
+    });
+  });
+
+  app.post('/api/admin/password', async (req, res) => {
+    const session = await verifyAdminRequest(req);
+    if (!session) {
+      res.status(401).json({ error: 'Administrator authentication required.' });
+      return;
+    }
+
+    const envPasscode = process.env.ADMIN_PASSCODE?.trim();
+    if (envPasscode) {
+      res.status(409).json({
+        error: 'Password is managed by the server ADMIN_PASSCODE environment secret.',
+      });
+      return;
+    }
+
+    const stored = readAdminRecord();
+    if (!stored || stored.email !== session.email) {
+      res.status(404).json({ error: 'Local administrator record not found.' });
+      return;
+    }
+
+    const currentPassword = typeof req.body?.currentPassword === 'string' ? req.body.currentPassword : '';
+    const newPassword = typeof req.body?.newPassword === 'string' ? req.body.newPassword : '';
+    if (!currentPassword || !verifySecret(currentPassword, stored.salt, stored.hash)) {
+      res.status(401).json({ error: 'Current password is incorrect.' });
+      return;
+    }
+    if (newPassword.length < 8) {
+      res.status(400).json({ error: 'New password must be at least 8 characters long.' });
+      return;
+    }
+
+    const { salt, hash } = hashPasscode(newPassword);
+    stored.salt = salt;
+    stored.hash = hash;
+    fs.writeFileSync(ADMIN_STATE_FILE, JSON.stringify(stored, null, 2), 'utf8');
+    res.json({ ok: true });
   });
 
   app.post('/api/admin/logout', (req, res) => {

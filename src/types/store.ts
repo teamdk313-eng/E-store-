@@ -96,3 +96,15 @@ export interface ContactSubmission {
   message: string;
   createdAt: string;
 }
+
+export interface AdminProfile {
+  fullName: string;
+  displayName: string;
+  phone: string;
+  email: string;
+  pendingEmail?: string | null;
+  avatarUrl: string;
+  role: string;
+  updatedAt?: string;
+}
+

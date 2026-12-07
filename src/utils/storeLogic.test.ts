@@ -150,3 +150,54 @@ test('WhatsApp message & order tracking helpers work deterministically', () => {
   assert.ok(findOrderByIdAndMobile(orders, '#WW-1042', '+92 300 4128890'));
   assert.equal(findOrderByIdAndMobile(orders, '#WW-1042', '03999999999'), null);
 });
+
+import {
+  computePasswordStrength,
+  formatAdminRoleLabel,
+  getAdminInitials,
+  sanitizeAvatarUrl,
+  validateAdminEmailChange,
+  validateAdminPasswordChange,
+  validateAdminProfileInput,
+} from './adminProfile.ts';
+
+test('sanitizeAvatarUrl permits safe https, relative, and raster data URLs while blocking XSS schemes', () => {
+  assert.equal(sanitizeAvatarUrl('https://cdn.example.com/avatar.jpg'), 'https://cdn.example.com/avatar.jpg');
+  assert.equal(sanitizeAvatarUrl('/assets/avatar.png'), '/assets/avatar.png');
+  assert.equal(sanitizeAvatarUrl('data:image/png;base64,iVBORw0KGgo='), 'data:image/png;base64,iVBORw0KGgo=');
+  assert.equal(sanitizeAvatarUrl('javascript:alert(1)'), '');
+  assert.equal(sanitizeAvatarUrl('data:image/svg+xml;base64,PHN2Zz4='), '');
+  assert.equal(sanitizeAvatarUrl('http://insecure.example.com/a.jpg'), '');
+});
+
+test('admin profile validation, initials, email, and password helpers enforce constraints', () => {
+  assert.equal(getAdminInitials('Bilal Tariq', 'Bilal Tariq', 'admin@winterwear.pk'), 'BT');
+  assert.equal(getAdminInitials('', '', 'owner@winterwear.pk'), 'OW');
+  assert.equal(formatAdminRoleLabel('super_admin'), 'Super Admin');
+
+  const okProfile = validateAdminProfileInput({
+    fullName: 'Hamza Tariq',
+    displayName: 'Hamza T.',
+    phone: '0300-4128890',
+    avatarUrl: 'https://example.com/photo.webp',
+  });
+  assert.equal(okProfile.valid, true);
+  assert.equal(okProfile.normalized.displayName, 'Hamza T.');
+
+  const badAvatar = validateAdminProfileInput({
+    fullName: 'Hamza Tariq',
+    displayName: 'Hamza',
+    phone: '',
+    avatarUrl: 'javascript:alert(1)',
+  });
+  assert.equal(badAvatar.valid, false);
+
+  assert.equal(validateAdminEmailChange('a@b.com', 'a@b.com').valid, false);
+  assert.equal(validateAdminEmailChange('a@b.com', 'new@winterwear.pk').valid, true);
+
+  assert.equal(validateAdminPasswordChange('OldPass1!', 'short', 'short', true).valid, false);
+  assert.equal(validateAdminPasswordChange('OldPass1!', 'NewPass99!', 'Mismatch99!', true).valid, false);
+  assert.equal(validateAdminPasswordChange('OldPass1!', 'NewPass99!', 'NewPass99!', true).valid, true);
+  assert.equal(computePasswordStrength('WinterWear#2026').label, 'Very Strong');
+});
+

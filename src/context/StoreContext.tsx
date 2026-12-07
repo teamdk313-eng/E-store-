@@ -12,16 +12,21 @@ import {
   fetchStoreSettingsFromSupabase,
   getActiveSupabaseAdminSession,
   isSupabaseConfigured,
+  mapSupabaseUserToAdminProfile,
   signOutAdminFromSupabase,
   submitContactToSupabase,
   supabase,
   trackOrderFromSupabase,
   updateOrderStatusInSupabase,
+  updateSupabaseAdminEmail,
+  updateSupabaseAdminPassword,
+  updateSupabaseAdminProfile,
   upsertProductInSupabase,
   upsertStoreSettingsInSupabase,
   verifySupabaseAdminRole,
 } from '@/src/lib/supabase';
 import type {
+  AdminProfile,
   CartItem,
   CodStatus,
   ContactSubmission,
@@ -115,12 +120,27 @@ interface StoreContextValue {
   adminEmail: string | null;
   adminRole: string | null;
   adminAuthProvider: 'supabase' | 'server' | null;
+  adminProfile: AdminProfile | null;
+  adminLoading: boolean;
   setAdminSession: (
     token: string | null,
     email: string | null,
     role?: string | null,
     provider?: 'supabase' | 'server' | null,
+    profile?: AdminProfile | null,
   ) => void;
+  updateAdminProfile: (input: {
+    fullName: string;
+    displayName: string;
+    phone: string;
+    avatarUrl: string;
+  }) => Promise<AdminProfile>;
+  updateAdminEmail: (newEmail: string) => Promise<{
+    pendingEmail: string | null;
+    emailChangedImmediately: boolean;
+    message: string;
+  }>;
+  updateAdminPassword: (currentPassword: string, newPassword: string) => Promise<void>;
   logoutAdmin: () => Promise<void>;
   toast: string | null;
   showToast: (msg: string) => void;
@@ -153,6 +173,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [adminEmail, setAdminEmail] = useState<string | null>(null);
   const [adminRole, setAdminRole] = useState<string | null>(null);
   const [adminAuthProvider, setAdminAuthProvider] = useState<'supabase' | 'server' | null>(null);
+  const [adminProfile, setAdminProfile] = useState<AdminProfile | null>(null);
+  const [adminLoading, setAdminLoading] = useState<boolean>(isSupabaseConfigured);
   const [toast, setToast] = useState<string | null>(null);
   const [advisorOpen, setAdvisorOpen] = useState(false);
 
@@ -173,8 +195,12 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
-    if (!isSupabaseConfigured || !supabase) return;
+    if (!isSupabaseConfigured || !supabase) {
+      setAdminLoading(false);
+      return;
+    }
     let active = true;
+    setAdminLoading(true);
     fetchProductsFromSupabase().then((remoteProducts) => {
       if (active && remoteProducts && remoteProducts.length > 0) {
         setProducts(remoteProducts);
@@ -186,21 +212,29 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       }
     });
 
-    getActiveSupabaseAdminSession().then((session) => {
-      if (!active || !session) return;
-      setAdminToken(session.accessToken);
-      setAdminEmail(session.email);
-      setAdminRole(session.role);
-      setAdminAuthProvider('supabase');
-      fetchOrdersForAdminFromSupabase().then((remoteOrders) => {
-        if (active && remoteOrders) setOrders(remoteOrders);
+    getActiveSupabaseAdminSession()
+      .then((session) => {
+        if (!active) return;
+        if (session) {
+          setAdminToken(session.accessToken);
+          setAdminEmail(session.email);
+          setAdminRole(session.role);
+          setAdminAuthProvider('supabase');
+          setAdminProfile(session.profile);
+          fetchOrdersForAdminFromSupabase().then((remoteOrders) => {
+            if (active && remoteOrders) setOrders(remoteOrders);
+          });
+        }
+      })
+      .finally(() => {
+        if (active) setAdminLoading(false);
       });
-    });
 
     const { data: authListener } = supabase.auth.onAuthStateChange((_event, session) => {
       if (!active) return;
       if (!session?.user) {
         setAdminToken((prev) => (adminAuthProvider === 'supabase' ? null : prev));
+        setAdminProfile((prev) => (adminAuthProvider === 'supabase' ? null : prev));
         return;
       }
       verifySupabaseAdminRole(
@@ -213,6 +247,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           setAdminEmail(session.user.email || '');
           setAdminRole(check.role);
           setAdminAuthProvider('supabase');
+          setAdminProfile(mapSupabaseUserToAdminProfile(session.user, check.role));
           fetchOrdersForAdminFromSupabase().then((remoteOrders) => {
             if (active && remoteOrders) setOrders(remoteOrders);
           });
@@ -222,6 +257,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           setAdminEmail(null);
           setAdminRole(null);
           setAdminAuthProvider(null);
+          setAdminProfile(null);
         }
       });
     });
@@ -486,18 +522,182 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       email: string | null,
       role: string | null = 'admin',
       provider: 'supabase' | 'server' | null = isSupabaseConfigured ? 'supabase' : 'server',
+      profile: AdminProfile | null = null,
     ) => {
       setAdminToken(token);
       setAdminEmail(email);
       setAdminRole(token ? role : null);
       setAdminAuthProvider(token ? provider : null);
-      if (token && isSupabaseConfigured && provider === 'supabase') {
+
+      if (!token) {
+        setAdminProfile(null);
+        return;
+      }
+
+      if (profile) {
+        setAdminProfile(profile);
+      } else if (email) {
+        const fallbackName = email.split('@')[0]?.replace(/[._-]+/g, ' ').trim() || 'Store Admin';
+        setAdminProfile({
+          fullName: fallbackName,
+          displayName: fallbackName,
+          phone: '',
+          email,
+          pendingEmail: null,
+          avatarUrl: '',
+          role: role || 'admin',
+        });
+      }
+
+      if (provider === 'supabase' && isSupabaseConfigured) {
         fetchOrdersForAdminFromSupabase().then((remoteOrders) => {
           if (remoteOrders) setOrders(remoteOrders);
         });
+      } else if (provider === 'server') {
+        fetch('/api/admin/profile', {
+          headers: { Authorization: `Bearer ${token}` },
+        })
+          .then((r) => (r.ok ? r.json() : null))
+          .then((payload: { profile?: AdminProfile } | null) => {
+            if (payload?.profile) {
+              setAdminProfile(payload.profile);
+            }
+          })
+          .catch(() => {});
       }
     },
     [],
+  );
+
+  const updateAdminProfile = useCallback(
+    async (input: {
+      fullName: string;
+      displayName: string;
+      phone: string;
+      avatarUrl: string;
+    }): Promise<AdminProfile> => {
+      if (!adminToken) {
+        throw new Error('Administrator authentication is required.');
+      }
+
+      if (adminAuthProvider === 'supabase' && isSupabaseConfigured) {
+        const updated = await updateSupabaseAdminProfile(input);
+        setAdminProfile(updated);
+        showToast('Profile details saved');
+        return updated;
+      }
+
+      const res = await fetch('/api/admin/profile', {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${adminToken}`,
+        },
+        body: JSON.stringify(input),
+      });
+      const payload = (await res.json()) as { profile?: AdminProfile; error?: string };
+      if (!res.ok || !payload.profile) {
+        throw new Error(payload.error || 'Failed to update administrator profile.');
+      }
+      setAdminProfile(payload.profile);
+      showToast('Profile details saved');
+      return payload.profile;
+    },
+    [adminAuthProvider, adminToken, showToast],
+  );
+
+  const updateAdminEmail = useCallback(
+    async (
+      newEmail: string,
+    ): Promise<{ pendingEmail: string | null; emailChangedImmediately: boolean; message: string }> => {
+      if (!adminToken) {
+        throw new Error('Administrator authentication is required.');
+      }
+
+      if (adminAuthProvider === 'supabase' && isSupabaseConfigured) {
+        const result = await updateSupabaseAdminEmail(newEmail);
+        setAdminProfile(result.profile);
+        setAdminEmail(result.profile.email);
+        const msg = result.emailChangedImmediately
+          ? 'Email address updated successfully.'
+          : `Verification email sent to ${result.pendingEmail || newEmail}. Confirm the link to finalize your login email change.`;
+        showToast(result.emailChangedImmediately ? 'Email address updated' : 'Confirmation email sent');
+        return {
+          pendingEmail: result.pendingEmail,
+          emailChangedImmediately: result.emailChangedImmediately,
+          message: msg,
+        };
+      }
+
+      const currentProfile = adminProfile || {
+        fullName: adminEmail || 'Store Admin',
+        displayName: adminEmail || 'Store Admin',
+        phone: '',
+        avatarUrl: '',
+      };
+
+      const res = await fetch('/api/admin/profile', {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${adminToken}`,
+        },
+        body: JSON.stringify({
+          fullName: currentProfile.fullName,
+          displayName: currentProfile.displayName,
+          phone: currentProfile.phone,
+          avatarUrl: currentProfile.avatarUrl,
+          email: newEmail.trim().toLowerCase(),
+        }),
+      });
+      const payload = (await res.json()) as {
+        profile?: AdminProfile;
+        token?: string;
+        error?: string;
+      };
+      if (!res.ok || !payload.profile) {
+        throw new Error(payload.error || 'Failed to update administrator email.');
+      }
+      if (payload.token) setAdminToken(payload.token);
+      setAdminEmail(payload.profile.email);
+      setAdminProfile(payload.profile);
+      showToast('Email address updated');
+      return {
+        pendingEmail: null,
+        emailChangedImmediately: true,
+        message: 'Administrator email address updated.',
+      };
+    },
+    [adminAuthProvider, adminEmail, adminProfile, adminToken, showToast],
+  );
+
+  const updateAdminPassword = useCallback(
+    async (currentPassword: string, newPassword: string): Promise<void> => {
+      if (!adminToken) {
+        throw new Error('Administrator authentication is required.');
+      }
+
+      if (adminAuthProvider === 'supabase' && isSupabaseConfigured) {
+        await updateSupabaseAdminPassword(currentPassword, newPassword);
+        showToast('Password updated securely');
+        return;
+      }
+
+      const res = await fetch('/api/admin/password', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${adminToken}`,
+        },
+        body: JSON.stringify({ currentPassword, newPassword }),
+      });
+      const payload = (await res.json()) as { ok?: boolean; error?: string };
+      if (!res.ok) {
+        throw new Error(payload.error || 'Unable to update administrator password.');
+      }
+      showToast('Password updated securely');
+    },
+    [adminAuthProvider, adminToken, showToast],
   );
 
   const logoutAdmin = useCallback(async () => {
@@ -518,6 +718,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     setAdminEmail(null);
     setAdminRole(null);
     setAdminAuthProvider(null);
+    setAdminProfile(null);
     navigate('/admin/login');
   }, [adminAuthProvider, adminToken, navigate]);
 
@@ -549,7 +750,12 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         adminEmail,
         adminRole,
         adminAuthProvider,
+        adminProfile,
+        adminLoading,
         setAdminSession,
+        updateAdminProfile,
+        updateAdminEmail,
+        updateAdminPassword,
         logoutAdmin,
         toast,
         showToast,

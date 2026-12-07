@@ -283,6 +283,23 @@ export async function handleApiRequest(
     return jsonResponse({ authenticated: true, email: session.email, role: session.role });
   }
 
+  if (method === 'GET' && subPath === 'admin/profile') {
+    const session = await authenticateAdmin(request, env);
+    if (!session) return jsonResponse({ error: 'Administrator authentication required.' }, 401);
+    const fallbackName = session.email.split('@')[0]?.replace(/[._-]+/g, ' ').trim() || 'Store Admin';
+    return jsonResponse({
+      profile: {
+        fullName: fallbackName,
+        displayName: fallbackName,
+        phone: '',
+        email: session.email,
+        pendingEmail: null,
+        avatarUrl: '',
+        role: session.role,
+      },
+    });
+  }
+
   if (method === 'POST' && subPath === 'admin/logout') {
     return jsonResponse({ ok: true });
   }

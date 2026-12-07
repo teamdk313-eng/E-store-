@@ -24,7 +24,7 @@ const IMAGE_PRESETS = [
 ];
 
 export function AdminProductsPage() {
-  const { products, saveProduct, deleteProduct, showToast } = useStore();
+  const { products, saveProduct, deleteProduct, showToast, adminLoading } = useStore();
   const [view, setView] = useState<ProductAdminView>('list');
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState<string>('All');
@@ -142,15 +142,25 @@ export function AdminProductsPage() {
   const effectiveView: ProductAdminView =
     view === 'list' && filteredProducts.length === 0 ? 'empty' : view;
 
+  if (adminLoading) {
+    return (
+      <AdminLayout title="Product Management" subtitle="Catalog pricing, sizes, and inventory">
+        <div className="h-16 rounded-md admin-skeleton" />
+        <div className="h-96 rounded-md admin-skeleton" />
+      </AdminLayout>
+    );
+  }
+
   return (
     <AdminLayout
       title="Product Management"
+      subtitle="Manage catalog items, seasonal PKR pricing, and winter stock levels"
       badgeText={`${products.length} Items`}
       headerActions={
         <button
           type="button"
           onClick={openAddForm}
-          className="inline-flex items-center gap-gutter-xs bg-secondary text-on-secondary font-label text-label-lg px-gutter-lg py-gutter-sm rounded-full shadow-sm hover:bg-warm-orange"
+          className="inline-flex items-center gap-2 bg-secondary text-on-secondary font-label text-label-md px-5 py-2 rounded-full shadow-sm hover:bg-warm-orange transition-colors whitespace-nowrap"
         >
           <span className="material-symbols-outlined text-title-md" aria-hidden="true">
             add_circle
@@ -159,16 +169,16 @@ export function AdminProductsPage() {
         </button>
       }
     >
-      {/* Mobile Header Row (matches Stitch ProductManagementMobile) */}
-      <section className="lg:hidden flex items-center justify-between gap-gutter-sm">
-        <div className="flex flex-col gap-gutter-xs">
+      {/* Mobile Header Row */}
+      <section className="lg:hidden flex items-center justify-between gap-3">
+        <div className="flex flex-col gap-0.5">
           <h1 className="font-headline text-headline-lg-mobile text-primary">Products</h1>
           <span className="font-label text-label-sm text-on-surface-variant">{products.length} Catalog Items</span>
         </div>
         <button
           type="button"
           onClick={openAddForm}
-          className="inline-flex items-center gap-gutter-xs bg-secondary text-on-secondary font-label text-label-md px-gutter-md py-gutter-sm rounded-full shadow-sm hover:bg-warm-orange"
+          className="inline-flex items-center gap-1.5 bg-secondary text-on-secondary font-label text-label-md px-4 py-2 rounded-full shadow-sm hover:bg-warm-orange transition-colors whitespace-nowrap"
         >
           <span className="material-symbols-outlined text-title-md" aria-hidden="true">
             add
@@ -177,12 +187,12 @@ export function AdminProductsPage() {
         </button>
       </section>
 
-      {/* Search, Filter & State Bar */}
-      <section className="bg-surface rounded-md p-gutter-md border border-outline-variant/40 flex flex-col lg:flex-row lg:items-center justify-between gap-gutter-md">
-        <div className="flex flex-col sm:flex-row sm:items-center gap-gutter-sm flex-1">
+      {/* Search, Filter & View Switcher Toolbar */}
+      <section className="bg-surface rounded-md p-4 lg:p-5 border border-outline-variant/45 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-3 flex-1">
           <div className="relative flex-1 lg:max-w-xs">
             <span
-              className="material-symbols-outlined text-title-md text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2"
+              className="material-symbols-outlined text-title-md text-on-surface-variant absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
               aria-hidden="true"
             >
               search
@@ -197,7 +207,7 @@ export function AdminProductsPage() {
               }}
               placeholder="Search products..."
               aria-label="Search products"
-              className="w-full pl-10 pr-gutter-md py-gutter-xs rounded-full border border-outline-variant bg-surface-container-low font-body text-body-md"
+              className="w-full pl-10 pr-4 py-2 rounded-full border border-outline-variant bg-surface-container-low font-body text-body-md focus:border-primary focus:bg-surface transition-colors"
             />
           </div>
           <select
@@ -207,7 +217,7 @@ export function AdminProductsPage() {
               setCategoryFilter(e.target.value);
               setPage(1);
             }}
-            className="rounded-full border border-outline-variant bg-surface px-gutter-md py-gutter-xs font-label text-label-md"
+            className="rounded-full border border-outline-variant bg-surface px-4 py-2 font-label text-label-md focus:border-primary"
           >
             <option value="All">All Categories</option>
             {CATEGORY_OPTIONS.map((c) => (
@@ -223,7 +233,7 @@ export function AdminProductsPage() {
               setStockFilter(e.target.value);
               setPage(1);
             }}
-            className="rounded-full border border-outline-variant bg-surface px-gutter-md py-gutter-xs font-label text-label-md"
+            className="rounded-full border border-outline-variant bg-surface px-4 py-2 font-label text-label-md focus:border-primary"
           >
             <option value="All">All Stock</option>
             <option value="In Stock">In Stock</option>
@@ -231,14 +241,14 @@ export function AdminProductsPage() {
           </select>
         </div>
 
-        <div className="flex items-center gap-gutter-xs overflow-x-auto pb-1 lg:pb-0">
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0">
           <button
             type="button"
             onClick={() => setView('list')}
-            className={`shrink-0 px-gutter-md py-gutter-xs rounded-full font-label text-label-md ${
+            className={`shrink-0 px-4 py-2 rounded-full font-label text-label-md transition-colors whitespace-nowrap ${
               effectiveView === 'list'
                 ? 'bg-primary text-on-primary'
-                : 'bg-surface-container-low text-on-surface-variant'
+                : 'bg-surface-container-low text-on-surface-variant hover:text-primary'
             }`}
           >
             Catalog ({filteredProducts.length})
@@ -246,10 +256,10 @@ export function AdminProductsPage() {
           <button
             type="button"
             onClick={() => (view === 'form' ? null : openAddForm())}
-            className={`shrink-0 px-gutter-md py-gutter-xs rounded-full font-label text-label-md ${
+            className={`shrink-0 px-4 py-2 rounded-full font-label text-label-md transition-colors whitespace-nowrap ${
               effectiveView === 'form'
                 ? 'bg-primary text-on-primary'
-                : 'bg-surface-container-low text-on-surface-variant'
+                : 'bg-surface-container-low text-on-surface-variant hover:text-primary'
             }`}
           >
             Add / Edit
@@ -260,10 +270,10 @@ export function AdminProductsPage() {
               setDeleteTarget(filteredProducts[0] || products[0] || null);
               setView('delete');
             }}
-            className={`shrink-0 px-gutter-md py-gutter-xs rounded-full font-label text-label-md ${
+            className={`shrink-0 px-4 py-2 rounded-full font-label text-label-md transition-colors whitespace-nowrap ${
               effectiveView === 'delete'
                 ? 'bg-primary text-on-primary'
-                : 'bg-surface-container-low text-on-surface-variant'
+                : 'bg-surface-container-low text-on-surface-variant hover:text-primary'
             }`}
           >
             Delete Confirm
@@ -271,10 +281,10 @@ export function AdminProductsPage() {
           <button
             type="button"
             onClick={() => setView('empty')}
-            className={`shrink-0 px-gutter-md py-gutter-xs rounded-full font-label text-label-md ${
+            className={`shrink-0 px-4 py-2 rounded-full font-label text-label-md transition-colors whitespace-nowrap ${
               effectiveView === 'empty'
                 ? 'bg-primary text-on-primary'
-                : 'bg-surface-container-low text-on-surface-variant'
+                : 'bg-surface-container-low text-on-surface-variant hover:text-primary'
             }`}
           >
             Empty
@@ -285,95 +295,111 @@ export function AdminProductsPage() {
       {/* VIEW 1: Products Table (Desktop) + Cards (Mobile) */}
       {effectiveView === 'list' && (
         <>
-          <section className="hidden lg:flex bg-surface rounded-md p-gutter-lg border border-outline-variant/40 shadow-sm flex-col gap-gutter-md">
+          <section className="hidden lg:flex bg-surface rounded-md p-6 border border-outline-variant/45 shadow-sm flex-col gap-4">
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="border-b border-outline-variant/50">
-                    <th className="py-gutter-sm pr-gutter-md font-label text-label-md text-on-surface-variant">Product</th>
-                    <th className="py-gutter-sm pr-gutter-md font-label text-label-md text-on-surface-variant">Category</th>
-                    <th className="py-gutter-sm pr-gutter-md font-label text-label-md text-on-surface-variant">Sizes &amp; Colors</th>
-                    <th className="py-gutter-sm pr-gutter-md font-label text-label-md text-on-surface-variant">Price</th>
-                    <th className="py-gutter-sm pr-gutter-md font-label text-label-md text-on-surface-variant">Sale Price</th>
-                    <th className="py-gutter-sm pr-gutter-md font-label text-label-md text-on-surface-variant">Stock</th>
-                    <th className="py-gutter-sm font-label text-label-md text-on-surface-variant text-right">Actions</th>
+                    <th className="py-2.5 pr-4 font-label text-label-md text-on-surface-variant">Product</th>
+                    <th className="py-2.5 pr-4 font-label text-label-md text-on-surface-variant">Category</th>
+                    <th className="py-2.5 pr-4 font-label text-label-md text-on-surface-variant">Sizes &amp; Colors</th>
+                    <th className="py-2.5 pr-4 font-label text-label-md text-on-surface-variant text-right">Price</th>
+                    <th className="py-2.5 pr-4 font-label text-label-md text-on-surface-variant text-right">Sale Price</th>
+                    <th className="py-2.5 px-4 font-label text-label-md text-on-surface-variant">Stock</th>
+                    <th className="py-2.5 pl-4 font-label text-label-md text-on-surface-variant text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-outline-variant/30">
-                  {visibleProducts.map((product) => (
-                    <tr key={product.id}>
-                      <td className="py-gutter-sm pr-gutter-md">
-                        <div className="flex items-center gap-gutter-sm">
-                          <img
-                            src={product.imageUrl}
-                            alt={product.name}
-                            className="w-12 h-14 rounded-sm object-cover bg-surface-container-low shrink-0"
-                          />
-                          <span className="font-title text-label-lg text-primary">{product.name}</span>
-                        </div>
-                      </td>
-                      <td className="py-gutter-sm pr-gutter-md font-body text-body-md text-on-surface-variant">
-                        {product.category}
-                      </td>
-                      <td className="py-gutter-sm pr-gutter-md font-body text-body-md text-on-surface-variant">
-                        {product.sizes.join(', ')} · {product.colors[0]}
-                      </td>
-                      <td
-                        className={`py-gutter-sm pr-gutter-md font-body text-body-md tabular-nums ${
-                          product.salePrice ? 'text-on-surface-variant line-through' : 'font-headline text-title-md text-primary'
-                        }`}
-                      >
-                        {formatPKR(product.price)}
-                      </td>
-                      <td className="py-gutter-sm pr-gutter-md font-headline text-title-md text-secondary tabular-nums">
-                        {product.salePrice ? formatPKR(product.salePrice) : '—'}
-                      </td>
-                      <td
-                        className={`py-gutter-sm pr-gutter-md font-label text-label-md tabular-nums ${
-                          product.stock <= 8 ? 'text-secondary' : 'text-whatsapp-green-dark'
-                        }`}
-                      >
-                        {product.stock}
-                      </td>
-                      <td className="py-gutter-sm text-right">
-                        <div className="inline-flex items-center gap-gutter-xs">
-                          <button
-                            type="button"
-                            onClick={() => openEditForm(product)}
-                            className="px-gutter-sm py-gutter-xs rounded-full bg-surface-container-low text-primary font-label text-label-md hover:bg-surface-container"
+                  {visibleProducts.map((product) => {
+                    const lowStock = product.stock <= 8;
+                    return (
+                      <tr key={product.id} className="hover:bg-surface-container-low/60 transition-colors">
+                        <td className="py-3 pr-4">
+                          <div className="flex items-center gap-3">
+                            <img
+                              src={product.imageUrl}
+                              alt={product.name}
+                              referrerPolicy="no-referrer"
+                              className="w-12 h-14 rounded-sm object-cover bg-surface-container-low shrink-0 border border-outline-variant/30"
+                            />
+                            <div className="min-w-0 flex flex-col">
+                              <span className="font-title text-label-lg text-primary truncate">{product.name}</span>
+                              {product.badge && (
+                                <span className="font-label text-label-sm text-tertiary">{product.badge}</span>
+                              )}
+                            </div>
+                          </div>
+                        </td>
+                        <td className="py-3 pr-4 font-body text-body-md text-on-surface-variant whitespace-nowrap">
+                          {product.category}
+                        </td>
+                        <td className="py-3 pr-4 font-body text-body-md text-on-surface-variant">
+                          {product.sizes.join(', ')} · {product.colors[0]}
+                        </td>
+                        <td
+                          className={`py-3 pr-4 font-body text-body-md tabular-nums text-right whitespace-nowrap ${
+                            product.salePrice ? 'text-on-surface-variant line-through' : 'font-headline text-title-md text-primary'
+                          }`}
+                        >
+                          {formatPKR(product.price)}
+                        </td>
+                        <td className="py-3 pr-4 font-headline text-title-md text-secondary tabular-nums text-right whitespace-nowrap">
+                          {product.salePrice ? formatPKR(product.salePrice) : '—'}
+                        </td>
+                        <td className="py-3 px-4 whitespace-nowrap">
+                          <span
+                            className={`inline-flex items-center gap-1 font-label text-label-md tabular-nums ${
+                              lowStock ? 'text-secondary' : 'text-whatsapp-green-dark'
+                            }`}
                           >
-                            Edit
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => openDeleteConfirm(product)}
-                            className="px-gutter-sm py-gutter-xs rounded-full bg-warm-orange-tint text-secondary font-label text-label-md hover:opacity-90"
-                          >
-                            Delete
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
+                            <span className="material-symbols-outlined text-label-md" aria-hidden="true">
+                              {lowStock ? 'warning' : 'check_circle'}
+                            </span>
+                            <span>
+                              {product.stock} {lowStock ? 'Low' : 'In Stock'}
+                            </span>
+                          </span>
+                        </td>
+                        <td className="py-3 pl-4 text-right whitespace-nowrap">
+                          <div className="inline-flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => openEditForm(product)}
+                              className="px-3.5 py-1.5 rounded-full bg-surface-container-low text-primary font-label text-label-md hover:bg-surface-container transition-colors"
+                            >
+                              Edit
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => openDeleteConfirm(product)}
+                              className="px-3.5 py-1.5 rounded-full bg-warm-orange-tint text-secondary font-label text-label-md hover:opacity-90 transition-opacity"
+                            >
+                              Delete
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
 
-            <div className="flex items-center justify-between pt-gutter-sm border-t border-outline-variant/30">
-              <span className="font-body text-label-md text-on-surface-variant">
+            <div className="flex items-center justify-between pt-3 border-t border-outline-variant/30">
+              <span className="font-body text-label-md text-on-surface-variant tabular-nums">
                 Showing {visibleProducts.length} of {filteredProducts.length} items
               </span>
-              <nav aria-label="Pagination" className="flex items-center gap-gutter-xs">
+              <nav aria-label="Pagination" className="flex items-center gap-1.5">
                 {Array.from({ length: totalPages }, (_, i) => i + 1).map((pNum) => (
                   <button
                     key={pNum}
                     type="button"
                     aria-current={safePage === pNum ? 'page' : undefined}
                     onClick={() => setPage(pNum)}
-                    className={`w-9 h-9 rounded-full font-label text-label-md tabular-nums ${
+                    className={`w-9 h-9 rounded-full font-label text-label-md tabular-nums transition-colors ${
                       safePage === pNum
                         ? 'bg-secondary text-on-secondary'
-                        : 'bg-surface-container-low text-on-surface'
+                        : 'bg-surface-container-low text-on-surface hover:bg-surface-container'
                     }`}
                   >
                     {pNum}
@@ -384,21 +410,22 @@ export function AdminProductsPage() {
           </section>
 
           {/* Mobile Cards */}
-          <section className="lg:hidden flex flex-col gap-gutter-sm">
+          <section className="lg:hidden flex flex-col gap-3">
             {visibleProducts.map((product) => (
               <article
                 key={product.id}
-                className="bg-surface rounded-md p-gutter-md border border-outline-variant/40 shadow-sm flex flex-col gap-gutter-sm"
+                className="bg-surface rounded-md p-4 border border-outline-variant/45 shadow-sm flex flex-col gap-3"
               >
-                <div className="flex items-start gap-gutter-sm">
+                <div className="flex items-start gap-3">
                   <img
                     src={product.imageUrl}
                     alt={product.name}
+                    referrerPolicy="no-referrer"
                     className="w-16 h-20 rounded-sm object-cover shrink-0 bg-surface-container-low"
                   />
-                  <div className="flex-1 min-w-0 flex flex-col gap-gutter-xs">
+                  <div className="flex-1 min-w-0 flex flex-col gap-1">
                     <h2 className="font-title text-label-lg text-primary">{product.name}</h2>
-                    <div className="flex items-baseline gap-gutter-xs">
+                    <div className="flex items-baseline gap-2">
                       <span className="font-headline text-title-md text-secondary tabular-nums">
                         {formatPKR(product.salePrice || product.price)}
                       </span>
@@ -413,11 +440,11 @@ export function AdminProductsPage() {
                     </p>
                   </div>
                 </div>
-                <div className="flex items-center gap-gutter-sm pt-gutter-xs border-t border-outline-variant/30">
+                <div className="flex items-center gap-2.5 pt-2.5 border-t border-outline-variant/30">
                   <button
                     type="button"
                     onClick={() => openEditForm(product)}
-                    className="flex-1 inline-flex items-center justify-center gap-gutter-xs py-gutter-xs rounded-full bg-surface-container-low text-primary font-label text-label-md"
+                    className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 rounded-full bg-surface-container-low text-primary font-label text-label-md"
                   >
                     <span className="material-symbols-outlined text-title-md" aria-hidden="true">
                       edit
@@ -427,7 +454,7 @@ export function AdminProductsPage() {
                   <button
                     type="button"
                     onClick={() => openDeleteConfirm(product)}
-                    className="flex-1 inline-flex items-center justify-center gap-gutter-xs py-gutter-xs rounded-full bg-warm-orange-tint text-secondary font-label text-label-md"
+                    className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 rounded-full bg-warm-orange-tint text-secondary font-label text-label-md"
                   >
                     <span className="material-symbols-outlined text-title-md" aria-hidden="true">
                       delete
@@ -438,7 +465,7 @@ export function AdminProductsPage() {
               </article>
             ))}
 
-            <nav aria-label="Pagination" className="flex items-center justify-center gap-gutter-xs pt-gutter-sm">
+            <nav aria-label="Pagination" className="flex items-center justify-center gap-1.5 pt-2">
               {Array.from({ length: totalPages }, (_, i) => i + 1).map((pNum) => (
                 <button
                   key={pNum}
@@ -461,23 +488,23 @@ export function AdminProductsPage() {
 
       {/* VIEW 2: Add / Edit Form */}
       {effectiveView === 'form' && (
-        <section className="bg-surface rounded-md p-gutter-md lg:p-gutter-xl border border-outline-variant/40 shadow-sm flex flex-col gap-gutter-lg">
-          <div className="flex items-center justify-between">
+        <section className="admin-card-enter bg-surface rounded-md p-6 lg:p-8 border border-outline-variant/45 shadow-sm flex flex-col gap-6">
+          <div className="flex items-center justify-between border-b border-outline-variant/35 pb-4">
             <h2 className="font-headline text-title-lg lg:text-headline-sm text-primary">
               {editingId ? 'Edit Product' : 'Add New Product'}
             </h2>
             <button
               type="button"
               onClick={() => setView('list')}
-              className="font-label text-label-lg text-on-surface-variant hover:text-primary"
+              className="font-label text-label-lg text-on-surface-variant hover:text-primary transition-colors"
             >
               Cancel
             </button>
           </div>
 
-          <form onSubmit={handleSave} className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-md">
-            <div className="lg:col-span-6 flex flex-col gap-gutter-xs">
-              <label htmlFor="pm-name" className="font-label text-label-md lg:text-label-lg text-on-surface">
+          <form onSubmit={handleSave} className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div className="lg:col-span-6 flex flex-col gap-1.5">
+              <label htmlFor="pm-name" className="font-label text-label-md text-on-surface">
                 Product Name *
               </label>
               <input
@@ -487,12 +514,12 @@ export function AdminProductsPage() {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="e.g. Skardu Down Parka"
-                className="w-full rounded-DEFAULT border border-outline-variant bg-surface px-gutter-md py-gutter-sm font-body text-body-md"
+                className="w-full rounded-DEFAULT border border-outline-variant bg-surface px-3.5 py-2.5 font-body text-body-md focus:border-primary focus:ring-1 focus:ring-primary"
               />
             </div>
 
-            <div className="lg:col-span-3 flex flex-col gap-gutter-xs">
-              <label htmlFor="pm-price" className="font-label text-label-md lg:text-label-lg text-on-surface">
+            <div className="lg:col-span-3 flex flex-col gap-1.5">
+              <label htmlFor="pm-price" className="font-label text-label-md text-on-surface">
                 Regular Price (PKR) *
               </label>
               <input
@@ -502,12 +529,12 @@ export function AdminProductsPage() {
                 min={100}
                 value={price}
                 onChange={(e) => setPrice(e.target.value)}
-                className="w-full rounded-DEFAULT border border-outline-variant bg-surface px-gutter-md py-gutter-sm font-body text-body-md tabular-nums"
+                className="w-full rounded-DEFAULT border border-outline-variant bg-surface px-3.5 py-2.5 font-body text-body-md tabular-nums focus:border-primary focus:ring-1 focus:ring-primary"
               />
             </div>
 
-            <div className="lg:col-span-3 flex flex-col gap-gutter-xs">
-              <label htmlFor="pm-sale" className="font-label text-label-md lg:text-label-lg text-on-surface">
+            <div className="lg:col-span-3 flex flex-col gap-1.5">
+              <label htmlFor="pm-sale" className="font-label text-label-md text-on-surface">
                 Sale Price (PKR)
               </label>
               <input
@@ -517,19 +544,19 @@ export function AdminProductsPage() {
                 value={salePrice}
                 onChange={(e) => setSalePrice(e.target.value)}
                 placeholder="Optional"
-                className="w-full rounded-DEFAULT border border-outline-variant bg-surface px-gutter-md py-gutter-sm font-body text-body-md tabular-nums"
+                className="w-full rounded-DEFAULT border border-outline-variant bg-surface px-3.5 py-2.5 font-body text-body-md tabular-nums focus:border-primary focus:ring-1 focus:ring-primary"
               />
             </div>
 
-            <div className="lg:col-span-4 flex flex-col gap-gutter-xs">
-              <label htmlFor="pm-cat" className="font-label text-label-md lg:text-label-lg text-on-surface">
+            <div className="lg:col-span-4 flex flex-col gap-1.5">
+              <label htmlFor="pm-cat" className="font-label text-label-md text-on-surface">
                 Category
               </label>
               <select
                 id="pm-cat"
                 value={category}
                 onChange={(e) => setCategory(e.target.value as CategoryName)}
-                className="w-full rounded-DEFAULT border border-outline-variant bg-surface px-gutter-md py-gutter-sm font-body text-body-md"
+                className="w-full rounded-DEFAULT border border-outline-variant bg-surface px-3.5 py-2.5 font-body text-body-md focus:border-primary focus:ring-1 focus:ring-primary"
               >
                 {CATEGORY_OPTIONS.map((c) => (
                   <option key={c} value={c}>
@@ -539,8 +566,8 @@ export function AdminProductsPage() {
               </select>
             </div>
 
-            <div className="lg:col-span-4 flex flex-col gap-gutter-xs">
-              <label htmlFor="pm-sizes" className="font-label text-label-md lg:text-label-lg text-on-surface">
+            <div className="lg:col-span-4 flex flex-col gap-1.5">
+              <label htmlFor="pm-sizes" className="font-label text-label-md text-on-surface">
                 Sizes (comma-separated)
               </label>
               <input
@@ -548,12 +575,12 @@ export function AdminProductsPage() {
                 type="text"
                 value={sizesStr}
                 onChange={(e) => setSizesStr(e.target.value)}
-                className="w-full rounded-DEFAULT border border-outline-variant bg-surface px-gutter-md py-gutter-sm font-body text-body-md"
+                className="w-full rounded-DEFAULT border border-outline-variant bg-surface px-3.5 py-2.5 font-body text-body-md focus:border-primary focus:ring-1 focus:ring-primary"
               />
             </div>
 
-            <div className="lg:col-span-4 flex flex-col gap-gutter-xs">
-              <label htmlFor="pm-stock" className="font-label text-label-md lg:text-label-lg text-on-surface">
+            <div className="lg:col-span-4 flex flex-col gap-1.5">
+              <label htmlFor="pm-stock" className="font-label text-label-md text-on-surface">
                 Stock Quantity
               </label>
               <input
@@ -562,12 +589,12 @@ export function AdminProductsPage() {
                 min={0}
                 value={stock}
                 onChange={(e) => setStock(e.target.value)}
-                className="w-full rounded-DEFAULT border border-outline-variant bg-surface px-gutter-md py-gutter-sm font-body text-body-md tabular-nums"
+                className="w-full rounded-DEFAULT border border-outline-variant bg-surface px-3.5 py-2.5 font-body text-body-md tabular-nums focus:border-primary focus:ring-1 focus:ring-primary"
               />
             </div>
 
-            <div className="lg:col-span-4 flex flex-col gap-gutter-xs">
-              <label htmlFor="pm-colors" className="font-label text-label-md lg:text-label-lg text-on-surface">
+            <div className="lg:col-span-4 flex flex-col gap-1.5">
+              <label htmlFor="pm-colors" className="font-label text-label-md text-on-surface">
                 Colors (comma-separated)
               </label>
               <input
@@ -575,19 +602,19 @@ export function AdminProductsPage() {
                 type="text"
                 value={colorsStr}
                 onChange={(e) => setColorsStr(e.target.value)}
-                className="w-full rounded-DEFAULT border border-outline-variant bg-surface px-gutter-md py-gutter-sm font-body text-body-md"
+                className="w-full rounded-DEFAULT border border-outline-variant bg-surface px-3.5 py-2.5 font-body text-body-md focus:border-primary focus:ring-1 focus:ring-primary"
               />
             </div>
 
-            <div className="lg:col-span-4 flex flex-col gap-gutter-xs">
-              <label htmlFor="pm-badge" className="font-label text-label-md lg:text-label-lg text-on-surface">
+            <div className="lg:col-span-4 flex flex-col gap-1.5">
+              <label htmlFor="pm-badge" className="font-label text-label-md text-on-surface">
                 Badge
               </label>
               <select
                 id="pm-badge"
                 value={badge}
                 onChange={(e) => setBadge(e.target.value as 'New' | 'Sale' | 'Best Seller' | '')}
-                className="w-full rounded-DEFAULT border border-outline-variant bg-surface px-gutter-md py-gutter-sm font-body text-body-md"
+                className="w-full rounded-DEFAULT border border-outline-variant bg-surface px-3.5 py-2.5 font-body text-body-md focus:border-primary focus:ring-1 focus:ring-primary"
               >
                 <option value="">None</option>
                 <option value="New">New</option>
@@ -596,26 +623,34 @@ export function AdminProductsPage() {
               </select>
             </div>
 
-            <div className="lg:col-span-4 flex flex-col gap-gutter-xs">
-              <label htmlFor="pm-image-preset" className="font-label text-label-md lg:text-label-lg text-on-surface">
+            <div className="lg:col-span-4 flex flex-col gap-1.5">
+              <label htmlFor="pm-image-preset" className="font-label text-label-md text-on-surface">
                 Product Photo Preset
               </label>
-              <select
-                id="pm-image-preset"
-                value={imageUrl}
-                onChange={(e) => setImageUrl(e.target.value)}
-                className="w-full rounded-DEFAULT border border-outline-variant bg-surface px-gutter-md py-gutter-sm font-body text-body-md"
-              >
-                {IMAGE_PRESETS.map((preset) => (
-                  <option key={preset.label} value={preset.url}>
-                    {preset.label}
-                  </option>
-                ))}
-              </select>
+              <div className="flex items-center gap-3">
+                <img
+                  src={imageUrl}
+                  alt="Selected product preview"
+                  referrerPolicy="no-referrer"
+                  className="w-11 h-11 rounded-sm object-cover border border-outline-variant shrink-0 bg-surface-container-low"
+                />
+                <select
+                  id="pm-image-preset"
+                  value={imageUrl}
+                  onChange={(e) => setImageUrl(e.target.value)}
+                  className="flex-1 rounded-DEFAULT border border-outline-variant bg-surface px-3.5 py-2.5 font-body text-body-md focus:border-primary focus:ring-1 focus:ring-primary"
+                >
+                  {IMAGE_PRESETS.map((preset) => (
+                    <option key={preset.label} value={preset.url}>
+                      {preset.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
 
-            <div className="lg:col-span-12 flex flex-col gap-gutter-xs">
-              <label htmlFor="pm-desc" className="font-label text-label-md lg:text-label-lg text-on-surface">
+            <div className="lg:col-span-12 flex flex-col gap-1.5">
+              <label htmlFor="pm-desc" className="font-label text-label-md text-on-surface">
                 Description
               </label>
               <textarea
@@ -623,21 +658,21 @@ export function AdminProductsPage() {
                 rows={3}
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                className="w-full rounded-DEFAULT border border-outline-variant bg-surface px-gutter-md py-gutter-sm font-body text-body-md"
+                className="w-full rounded-DEFAULT border border-outline-variant bg-surface px-3.5 py-2.5 font-body text-body-md focus:border-primary focus:ring-1 focus:ring-primary"
               />
             </div>
 
-            <div className="lg:col-span-12 flex justify-end gap-gutter-sm pt-gutter-sm">
+            <div className="lg:col-span-12 flex justify-end gap-3 pt-3 border-t border-outline-variant/30">
               <button
                 type="button"
                 onClick={() => setView('list')}
-                className="px-gutter-lg py-gutter-sm rounded-full border border-outline-variant text-primary font-label text-label-lg"
+                className="px-6 py-2.5 rounded-full border border-outline-variant text-primary font-label text-label-lg hover:bg-surface-container-low transition-colors"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="px-gutter-xl py-gutter-sm rounded-full bg-secondary text-on-secondary font-label text-label-lg hover:bg-warm-orange"
+                className="px-7 py-2.5 rounded-full bg-secondary text-on-secondary font-label text-label-lg hover:bg-warm-orange transition-colors shadow-sm"
               >
                 Save Product
               </button>
@@ -648,7 +683,7 @@ export function AdminProductsPage() {
 
       {/* VIEW 3: Delete Confirmation */}
       {effectiveView === 'delete' && (
-        <section className="bg-warm-orange-tint rounded-md p-gutter-lg lg:p-gutter-xl border border-secondary/40 flex flex-col items-center gap-gutter-md text-center">
+        <section className="admin-card-enter bg-warm-orange-tint rounded-md p-8 border border-secondary/35 flex flex-col items-center gap-4 text-center">
           <span className="material-symbols-outlined text-display-lg text-secondary" aria-hidden="true">
             warning
           </span>
@@ -656,21 +691,21 @@ export function AdminProductsPage() {
           <p className="font-body text-body-md lg:text-body-lg text-on-surface-variant max-w-prose">
             Are you sure you want to remove &ldquo;{(deleteTarget || products[0])?.name || 'this item'}&rdquo; from the catalog?
           </p>
-          <div className="flex items-center gap-gutter-md">
+          <div className="flex items-center gap-3 pt-2">
             <button
               type="button"
               onClick={() => {
                 setDeleteTarget(null);
                 setView('list');
               }}
-              className="px-gutter-lg py-gutter-sm rounded-full bg-surface text-primary border border-outline-variant font-label text-label-lg"
+              className="px-6 py-2.5 rounded-full bg-surface text-primary border border-outline-variant font-label text-label-lg hover:bg-surface-container-low transition-colors"
             >
               Cancel
             </button>
             <button
               type="button"
               onClick={handleConfirmDelete}
-              className="px-gutter-lg py-gutter-sm rounded-full bg-secondary text-on-secondary font-label text-label-lg hover:bg-warm-orange"
+              className="px-6 py-2.5 rounded-full bg-secondary text-on-secondary font-label text-label-lg hover:bg-warm-orange transition-colors"
             >
               Confirm Delete
             </button>
@@ -680,7 +715,7 @@ export function AdminProductsPage() {
 
       {/* VIEW 4: Empty State */}
       {effectiveView === 'empty' && (
-        <section className="bg-surface rounded-md p-gutter-xl border border-outline-variant/40 flex flex-col items-center gap-gutter-md text-center">
+        <section className="admin-card-enter bg-surface rounded-md p-10 border border-outline-variant/45 flex flex-col items-center gap-4 text-center">
           <span className="material-symbols-outlined text-display-lg text-on-surface-variant" aria-hidden="true">
             inventory_2
           </span>
@@ -696,7 +731,7 @@ export function AdminProductsPage() {
               setStockFilter('All');
               setView('list');
             }}
-            className="px-gutter-xl py-gutter-sm rounded-full bg-secondary text-on-secondary font-label text-label-lg"
+            className="px-7 py-2.5 rounded-full bg-secondary text-on-secondary font-label text-label-lg hover:bg-warm-orange transition-colors"
           >
             Reset Filters
           </button>
