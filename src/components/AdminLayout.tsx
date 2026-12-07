@@ -18,7 +18,6 @@ export function AdminLayout({ title, badgeText, headerActions, children }: Admin
     { to: '/admin', label: 'Dashboard', icon: 'dashboard' },
     { to: '/admin/products', label: 'Product Management', icon: 'inventory_2' },
     { to: '/admin/orders', label: 'Order Management', icon: 'receipt_long' },
-    { to: '/admin/drive', label: 'Drive Zip Compare', icon: 'folder_zip' },
   ];
 
   const handleNav = (e: React.MouseEvent, to: string) => {

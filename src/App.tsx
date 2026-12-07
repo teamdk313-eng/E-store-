@@ -4,7 +4,6 @@ import { WinterAdvisorModal } from '@/src/components/WinterAdvisorModal';
 import { StoreProvider, useStore } from '@/src/context/StoreContext';
 import { AboutPage } from '@/src/pages/AboutPage';
 import { AdminDashboardPage } from '@/src/pages/AdminDashboardPage';
-import { AdminDrivePage } from '@/src/pages/AdminDrivePage';
 import { AdminLoginPage } from '@/src/pages/AdminLoginPage';
 import { AdminOrdersPage } from '@/src/pages/AdminOrdersPage';
 import { AdminProductsPage } from '@/src/pages/AdminProductsPage';
@@ -50,14 +49,6 @@ function AppRoutes() {
     return (
       <>
         {adminToken ? <AdminOrdersPage /> : <AdminLoginPage />}
-        <WinterAdvisorModal />
-      </>
-    );
-  }
-  if (pathname === '/admin/drive') {
-    return (
-      <>
-        {adminToken ? <AdminDrivePage /> : <AdminLoginPage />}
         <WinterAdvisorModal />
       </>
     );
